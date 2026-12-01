@@ -1,37 +1,32 @@
 import re
 
-
-def clean_text(text):
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    text = re.sub(r" +", " ", text)
-    text = re.sub(r"-\n", "", text)
-    text = re.sub(r"\n(?=[a-z])", " ", text)
-    return text.strip()
+LIST_ITEM = re.compile(r"^(?:(?P<number>[0-9]+)[.)]|[•◦▪‣-])\s+")
+_INVALID_XML_TEXT = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+_WORD_WITH_HYPHEN = re.compile(r"\w-$")
 
 
-def format_paragraph(text):
-    text = text.strip()
-    if not text:
-        return ""
-    if text.endswith((".", "!", "?", ":", ";")):
-        return f"<p>{text}</p>"
-    return f"<p>{text}.</p>"
+def clean_text(text: str) -> str:
+    return "\n\n".join(process_paragraphs(text))
 
 
-def process_paragraphs(text):
+def process_paragraphs(text: str) -> list[str]:
     paragraphs = []
-    current_paragraph = []
-
-    for line in text.split("\n"):
+    paragraph = []
+    for line in _INVALID_XML_TEXT.sub("", text).splitlines():
         line = line.strip()
-        if not line:
-            if current_paragraph:
-                paragraphs.append(format_paragraph(" ".join(current_paragraph)))
-                current_paragraph = []
-        else:
-            current_paragraph.append(line)
+        if not line or LIST_ITEM.match(line) or line.startswith("— "):
+            if paragraph:
+                paragraphs.append("".join(paragraph))
+            paragraph = [line] if line else []
+            continue
 
-    if current_paragraph:
-        paragraphs.append(format_paragraph(" ".join(current_paragraph)))
+        if paragraph:
+            if paragraph[-1].endswith("\u00ad"):
+                paragraph[-1] = paragraph[-1][:-1]
+            elif not (_WORD_WITH_HYPHEN.search(paragraph[-1]) and line[0].isalnum()):
+                paragraph.append(" ")
+        paragraph.append(line)
 
+    if paragraph:
+        paragraphs.append("".join(paragraph))
     return paragraphs

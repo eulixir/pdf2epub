@@ -1,10 +1,15 @@
-.PHONY: run
+.PHONY: run format lint test
+
+PYTHON ?= python
 
 run:
-	PYTHONPATH=. uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+	$(PYTHON) -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 format:
-	black app
+	$(PYTHON) -m black app tests
 
 lint:
-	ruff check app
+	$(PYTHON) -m ruff check app tests
+
+test:
+	$(PYTHON) -m unittest discover -s tests -v
