@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "pdf2epub-web",
+      "name": "epubgo-web",
       "dependencies": {
         "@embedpdf/engine": "3.5.0",
         "@embedpdf/engine-core": "3.5.0",

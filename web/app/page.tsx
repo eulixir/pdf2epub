@@ -141,7 +141,7 @@ export default function Home() {
             <span className="grid size-7 place-items-center rounded-[7px] bg-[#293545] text-[#bbd8ff]">
               <FileText aria-hidden="true" className="size-4" />
             </span>
-            pdf2epub
+            EpubGo
           </div>
           <div className="flex items-center gap-2 sm:gap-5">
             <span className="hidden items-center gap-2 text-[13px] font-medium text-[#cad1dc] sm:inline-flex">
@@ -167,7 +167,7 @@ export default function Home() {
             </Select>
             <Button asChild variant="outline" size="icon" className="size-9 rounded-full">
               <a
-                href="https://github.com/eulixir/pdf2epub"
+                href="https://github.com/eulixir/epubgo"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t("repository")}

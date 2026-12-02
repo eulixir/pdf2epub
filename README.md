@@ -1,6 +1,6 @@
-# PDF to EPUB Converter
+# EpubGo
 
-PDF2EPUB Studio converts PDFs into EPUB 3 in the browser. The TypeScript app uses Next.js, Tailwind CSS, and shadcn/ui. PDFium runs in WebAssembly inside a Web Worker. The PDF and the generated EPUB stay on the device, and Next.js serves the app and its assets.
+EpubGo converts PDFs into EPUB 3 in the browser. The TypeScript app uses Next.js, Tailwind CSS, and shadcn/ui. PDFium runs in WebAssembly inside a Web Worker. The PDF and the generated EPUB stay on the device, and Next.js serves the app and its assets.
 
 ## Run locally
 
@@ -50,8 +50,8 @@ The FastAPI service remains available as a reference during the migration. It co
 Clone the repository and install the pinned runtime dependencies in a virtual environment.
 
 ```bash
-git clone https://github.com/eulixir/pdf2epub.git
-cd pdf2epub
+git clone https://github.com/eulixir/epubgo.git
+cd epubgo
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

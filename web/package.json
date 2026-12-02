@@ -1,5 +1,5 @@
 {
-  "name": "pdf2epub-web",
+  "name": "epubgo-web",
   "version": "1.0.0",
   "private": true,
   "packageManager": "bun@1.4.0",
