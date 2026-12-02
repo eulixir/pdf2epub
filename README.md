@@ -2,8 +2,6 @@
 
 EpubGo converts PDFs to EPUB 3 in your browser. Your PDF and the generated EPUB stay on your device.
 
-**Domain** — `epubgo.com`
-
 ## Convert a PDF
 
 Select or drop a PDF, choose a mode, then convert and download the EPUB.
