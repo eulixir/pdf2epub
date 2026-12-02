@@ -11,13 +11,13 @@ function pdfStream(content: string | Buffer, attributes = "") {
   ]);
 }
 
-function pdf(resources: string, commands: string, resource: string | Buffer) {
+function pdf(resources: string, commands: string, ...resourceObjects: (string | Buffer)[]) {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources ${resources} /Contents 4 0 R >>`,
     pdfStream(commands),
-    resource,
+    ...resourceObjects,
   ];
   const offsets: number[] = [];
   const parts = [Buffer.from("%PDF-1.4\n")];
@@ -32,6 +32,17 @@ function pdf(resources: string, commands: string, resource: string | Buffer) {
   const objectCount = objects.length + 1;
   parts.push(Buffer.from(`xref\n0 ${objectCount}\n0000000000 65535 f \n${entries}trailer\n<< /Size ${objectCount} /Root 1 0 R >>\nstartxref\n${size}\n%%EOF\n`));
   return Buffer.concat(parts);
+}
+
+export function illustratedPdf() {
+  const pixels = Buffer.from([210, 25, 40, 210, 25, 40, 210, 25, 40, 210, 25, 40]);
+  return pdf("<< /Font << /F1 5 0 R >> /XObject << /Figure 7 0 R >> >>",
+    "BT /F1 18 Tf 24 125 Td (Before illustration) Tj ET\n" +
+    "q 1 0 0 1 24 45 cm /Figure Do Q\n" +
+    "BT /F1 18 Tf 24 20 Td (After illustration) Tj ET",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    pdfStream(pixels, "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8"),
+    pdfStream("q 80 0 0 48 0 0 cm /Photo Do Q", "/Type /XObject /Subtype /Form /BBox [0 0 80 48] /Resources << /XObject << /Photo 6 0 R >> >>"));
 }
 
 export function textPdf() {

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
-import { scannedPdf, textPdf } from "./pdf-fixture";
+import { illustratedPdf, scannedPdf, textPdf } from "./pdf-fixture";
 
 for (const ocr of [false, true]) {
   test(`converts ${ocr ? "a scanned PDF with OCR" : "a text PDF"} without uploading it`, async ({ context, page, baseURL }) => {
@@ -45,6 +45,30 @@ for (const ocr of [false, true]) {
     expect(unexpectedRequests).toEqual([]);
   });
 }
+
+test("keeps a nested illustration between the surrounding text in a reflowable EPUB", async ({ page }) => {
+  await page.goto("/en");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "illustrated.pdf", mimeType: "application/pdf", buffer: illustratedPdf(),
+  });
+  await page.getByRole("button", { name: "Convert to EPUB" }).click();
+  const downloadLink = page.getByRole("link", { name: "Download EPUB" });
+  const [download] = await Promise.all([page.waitForEvent("download"), downloadLink.click()]);
+  const files = unzipSync(await readFile(await download.path()));
+  expect(strFromU8(files["EPUB/chapter-1.xhtml"])).toMatch(
+    /<p>Before illustration<\/p>\s*<img src="images\/illustration-1\.png"[^>]+>\s*<p>After illustration<\/p>/,
+  );
+  expect(strFromU8(files["EPUB/book.opf"])).toContain('href="images/illustration-1.png" media-type="image/png"');
+  const png = files["EPUB/images/illustration-1.png"];
+  const pixel = await page.evaluate(async (bytes) => {
+    const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" }));
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    return { width: image.width, height: image.height, rgba: Array.from(context.getImageData(0, 0, 1, 1).data) };
+  }, Array.from(png));
+  expect(pixel).toEqual({ width: 160, height: 96, rgba: [210, 25, 40, 255] });
+});
 
 test("cancels OCR while the worker is loading and retries the same PDF", async ({ context, page }) => {
   await page.goto("/en");

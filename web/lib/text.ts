@@ -1,4 +1,6 @@
-export type Chapter = { title: string; blocks: string[] };
+export type BookImage = { data: Uint8Array };
+export type BookBlock = string | BookImage;
+export type Chapter = { title: string; blocks: BookBlock[] };
 
 export type TextPage = {
   blocks: Chapter["blocks"];
@@ -65,6 +67,10 @@ export function splitIntoChapters(pages: TextPage[], defaultTitle: string): Chap
       function appendBlocks(end: number) {
         for (let index = start; index < end; index++) {
           let block = page.blocks[index];
+          if (typeof block !== "string") {
+            chapter.blocks.push(block);
+            continue;
+          }
           if (index === start && bookmark) {
             block = block.trimStart();
             const [firstLine] = block.split(/[\r\n]/u, 1);
@@ -87,6 +93,10 @@ export function splitIntoChapters(pages: TextPage[], defaultTitle: string): Chap
     }
 
     for (const block of page.blocks) {
+      if (typeof block !== "string") {
+        chapter.blocks.push(block);
+        continue;
+      }
       let start = 0;
       for (const heading of block.matchAll(chapterTitle)) {
         appendText(block.slice(start, heading.index));

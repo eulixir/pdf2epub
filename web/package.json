@@ -14,6 +14,7 @@
   "dependencies": {
     "@embedpdf/engine": "3.5.0",
     "@embedpdf/engine-core": "3.5.0",
+    "@embedpdf/engine-runtime": "3.5.0",
     "@tesseract.js-data/deu": "1.0.0",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fra": "1.0.0",

@@ -13,7 +13,7 @@
     "guide": {
       "title": "Como converter PDF para EPUB",
       "steps": "Selecione um PDF de até {max} MiB, escolha um modo de conversão e clique em Converter para EPUB. Quando terminar, baixe o livro. O processamento é gratuito e acontece no seu navegador.",
-      "reflowable": "Use quando o PDF tem texto selecionável e você quer ajustar o tamanho da fonte no leitor. O EPUB organiza o texto em capítulos e inclui um sumário.",
+      "reflowable": "Use quando o PDF tem texto selecionável e você quer ajustar o tamanho da fonte no leitor. O EPUB inclui capítulos, sumário e imagens raster, como fotos.",
       "fixed": "Use para preservar tabelas, imagens e colunas. Cada página vira uma imagem no EPUB e o texto fica sem seleção ou ajuste de tamanho.",
       "scannedTitle": "PDF digitalizado (OCR)",
       "scanned": "Se o PDF é uma digitalização, ative o OCR no modo Texto adaptável e escolha o idioma do livro para reconhecer o texto das páginas."
@@ -97,7 +97,7 @@
       "tooManyPages": "Layout fixo e OCR aceitam PDFs de até 100 páginas.",
       "tooManyTextPages": "Texto adaptável sem OCR aceita PDFs de até 500 páginas. Divida o PDF em arquivos menores.",
       "textOutputTooLarge": "O texto extraído ficou grande demais para converter. Divida o PDF em arquivos menores.",
-      "fixedOutputTooLarge": "As imagens do layout fixo passaram de 64 MiB. Divida o PDF em arquivos menores ou use texto adaptável.",
+      "imageOutputTooLarge": "As imagens do EPUB passaram de 64 MiB. Divida o PDF em arquivos menores e tente novamente.",
       "invalidPageSize": "O PDF tem uma página com tamanho inválido.",
       "ocrFailed": "O OCR não conseguiu ler esta página. Tente usar o layout fixo.",
       "ocrNoText": "O OCR não encontrou texto legível. Tente usar o layout fixo.",

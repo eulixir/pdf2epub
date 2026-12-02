@@ -8,11 +8,11 @@ Select or drop a PDF, choose a mode, then convert and download the EPUB. You can
 
 | Mode | Best for |
 | --- | --- |
-| Reflowable | PDFs with selectable text. Produces adjustable text and a table of contents. |
+| Reflowable | PDFs with selectable text. Keeps raster illustrations alongside adjustable text and a table of contents. |
 | Reflowable with OCR | Scanned PDFs that need text recognition on each page. |
 | Fixed layout | PDFs whose original page layout needs to be preserved. |
 
-PDFs can be up to 25 MiB. Reflowable text supports up to 500 pages, or 100 pages with OCR, and up to 8 million UTF-16 code units of extracted text. Fixed layout supports up to 100 pages and 64 MiB of rendered images. The interface is available in Brazilian Portuguese and English.
+PDFs can be up to 25 MiB. Reflowable text supports up to 500 pages, or 100 pages with OCR, and up to 8 million UTF-16 code units of extracted text. Fixed layout supports up to 100 pages. Both layouts support up to 64 MiB of rendered images. The interface is available in Brazilian Portuguese and English.
 
 ## Run locally
 

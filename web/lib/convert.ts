@@ -1,13 +1,15 @@
 import type { DocumentHandle, PageDestination, PageHandle, PageLayout } from "@embedpdf/engine";
+import type { PageBox } from "@embedpdf/engine-core";
 import type { Worker as OcrWorker } from "tesseract.js";
 import { writeEpub, type BookMetadata, type FixedPage } from "./epub";
-import { cleanText, splitIntoChapters, type TextPage } from "./text";
+import type { openPdfImages } from "./pdf-images";
+import { cleanText, splitIntoChapters, type BookImage, type TextPage } from "./text";
 
 export const MAX_PDF_SIZE = 25 * 1024 ** 2;
 export const MAX_IMAGE_PAGES = 100;
 export const MAX_TEXT_PAGES = 500;
 const MAX_TEXT_LENGTH = 8_000_000;
-const MAX_FIXED_IMAGE_BYTES = 64 * 1024 ** 2;
+const MAX_IMAGE_BYTES = 64 * 1024 ** 2;
 export const OCR_LANGUAGES: Readonly<Record<string, string>> = {
   und: "eng", en: "eng", pt: "por", es: "spa", fr: "fra", de: "deu", it: "ita",
 };
@@ -29,7 +31,7 @@ export type ConversionErrorCode =
   | "tooManyPages"
   | "tooManyTextPages"
   | "textOutputTooLarge"
-  | "fixedOutputTooLarge"
+  | "imageOutputTooLarge"
   | "invalidPageSize"
   | "ocrFailed"
   | "ocrNoText"
@@ -49,12 +51,17 @@ export class ConversionError extends Error {
 const hasText = (value: string) => /[\p{L}\p{N}]/u.test(value);
 const normalize = (value: string) => cleanText(value).replace(/\s+/gu, " ").trim();
 
-async function renderPage(page: PageHandle, info: PageLayout, longestSide: number) {
-  const { width, height } = info.size;
+async function renderPage(page: PageHandle, info: PageLayout, longestSide: number, rect?: PageBox) {
+  const { width, height } = rect ?? info.size;
   const scale = longestSide / Math.max(width, height);
   if (!Number.isFinite(scale) || scale <= 0) throw new ConversionError("invalidPageSize");
-  return page.render.image({ format: "png", rotation: info.rotation, viewport: { kind: "scale", scale } });
+  return page.render.image({
+    format: "png", rotation: info.rotation, viewport: { kind: "scale", scale },
+    target: rect && { kind: "rect", rect },
+  });
 }
+
+type PositionedImage = BookImage & { y: number };
 
 async function startOcr(language: string): Promise<OcrWorker> {
   const { createWorker, OEM } = await import("tesseract.js");
@@ -89,6 +96,7 @@ async function readTextPage(
   info: PageLayout,
   bookmarks: Awaited<ReturnType<typeof readOutline>>,
   countText: (text: string) => void,
+  images: PositionedImage[],
   recognizedText?: string,
 ): Promise<TextPage> {
   const starts = new Map<number, { x: number; y: number; height: number }>();
@@ -105,12 +113,13 @@ async function readTextPage(
     }
   }
 
-  const blocks: string[] = [];
+  const blocks: TextPage["blocks"] = [];
   const markers: NonNullable<TextPage["bookmarks"]> = [];
   const pending = [...(bookmarks.get(info.ref.objectNumber) ?? [])];
   let paragraph: string[] = [];
   let offset = 0;
   let previous: ReturnType<typeof starts.get>;
+  let nextImage = 0;
 
   function flush() {
     if (paragraph.length) blocks.push(paragraph.join("\n"));
@@ -124,6 +133,11 @@ async function readTextPage(
     if (!line) {
       flush();
       continue;
+    }
+
+    while (position && nextImage < images.length && images[nextImage].y <= position.y) {
+      flush();
+      blocks.push(images[nextImage++]);
     }
 
     if (pending.length) {
@@ -151,6 +165,7 @@ async function readTextPage(
     previous = position;
   }
   flush();
+  for (; nextImage < images.length; nextImage++) blocks.push(images[nextImage]);
 
   return { blocks, bookmarks: [...pending.map(({ title }) => ({ index: 0, title })), ...markers] };
 }
@@ -163,6 +178,7 @@ export async function convertPdf(
   let doc: DocumentHandle | undefined;
   let ocr: OcrWorker | undefined;
   let engine: ReturnType<typeof import("@embedpdf/engine")["localEngine"]> | undefined;
+  let imageSource: Awaited<ReturnType<typeof openPdfImages>> | undefined;
   try {
     onProgress({ phase: "opening", current: 0, total: 0 });
     if (!file.size) throw new ConversionError("emptyFile");
@@ -195,7 +211,13 @@ export async function convertPdf(
       language,
     };
     const fixedPages: FixedPage[] = [];
-    let fixedImageBytes = 0;
+    let imageBytes = 0;
+    async function packImage(image: Awaited<ReturnType<typeof renderPage>>) {
+      const data = image.source.kind === "bytes" ? image.source.bytes : new Uint8Array(await (await image.blob()).arrayBuffer());
+      imageBytes += data.byteLength;
+      if (imageBytes > MAX_IMAGE_BYTES) throw new ConversionError("imageOutputTooLarge");
+      return data;
+    }
     let textLength = 0;
     const countText = (text: string) => {
       textLength += text.length;
@@ -204,16 +226,17 @@ export async function convertPdf(
     const textPages: TextPage[] = [];
     const bookmarks = options.layout === "reflowable" ? await readOutline(doc, countText) : new Map();
     const phase = options.layout === "fixed" ? "rendering" : ocrLanguage ? "ocr" : "extracting";
+    if (options.layout === "reflowable") {
+      const { openPdfImages } = await import("./pdf-images");
+      imageSource = await openPdfImages(await file.arrayBuffer());
+    }
     onProgress({ phase, current: 0, total });
 
     for (const [index, info] of pages.entries()) {
       const page = doc.page(info.ref);
       if (options.layout === "fixed") {
         const image = await renderPage(page, info, 1600);
-        const data = image.source.kind === "bytes" ? image.source.bytes : new Uint8Array(await (await image.blob()).arrayBuffer());
-        fixedImageBytes += data.byteLength;
-        if (fixedImageBytes > MAX_FIXED_IMAGE_BYTES) throw new ConversionError("fixedOutputTooLarge");
-        fixedPages.push({ data, width: image.width, height: image.height });
+        fixedPages.push({ data: await packImage(image), width: image.width, height: image.height });
       } else {
         let recognizedText: string | undefined;
         if (ocrLanguage) {
@@ -225,12 +248,19 @@ export async function convertPdf(
             throw new ConversionError("ocrFailed", { cause: error });
           }
         }
-        textPages.push(await readTextPage(page, info, bookmarks, countText, recognizedText));
+        const images: PositionedImage[] = [];
+        for (const box of imageSource!.boxes(info)) {
+          // Full-page scans are already represented by their recognized text.
+          if (recognizedText && hasText(recognizedText) && box.width >= info.size.width * 0.9 && box.height >= info.size.height * 0.9) continue;
+          const longestSide = Math.min(1600, Math.max(box.width, box.height) * 2);
+          images.push({ data: await packImage(await renderPage(page, info, longestSide, box)), y: box.y });
+        }
+        textPages.push(await readTextPage(page, info, bookmarks, countText, images, recognizedText));
       }
       onProgress({ phase, current: index + 1, total });
     }
 
-    if (options.layout === "reflowable" && !textPages.some((page) => page.blocks.some(hasText))) {
+    if (options.layout === "reflowable" && !textPages.some((page) => page.blocks.some((block) => typeof block === "string" && hasText(block)))) {
       throw new ConversionError(options.ocr ? "ocrNoText" : "noText");
     }
 
@@ -249,6 +279,7 @@ export async function convertPdf(
     throw new ConversionError("conversionFailed", { cause: error });
   } finally {
     await ocr?.terminate().catch(() => undefined);
+    await imageSource?.close().catch(() => undefined);
     await doc?.close().catch(() => undefined);
     await engine?.destroy().catch(() => undefined);
   }

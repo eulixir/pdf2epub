@@ -13,7 +13,7 @@
     "guide": {
       "title": "How to convert PDF to EPUB",
       "steps": "Select a PDF up to {max} MiB, choose a conversion mode, and click Convert to EPUB. Download the book when it is ready. Conversion is free and runs in your browser.",
-      "reflowable": "Use this for PDFs with selectable text if you want to change the font size on your reader. The EPUB organizes the text into chapters and includes a table of contents.",
+      "reflowable": "Use this for PDFs with selectable text if you want to change the font size on your reader. The EPUB includes chapters, a table of contents, and raster images such as photos.",
       "fixed": "Use this to preserve tables, illustrations, and columns. Each page becomes an image in the EPUB, so the text cannot be selected or resized.",
       "scannedTitle": "Scanned PDFs (OCR)",
       "scanned": "If your PDF is a scan, turn on OCR in reflowable mode and choose the book language to recognize the text on each page."
@@ -97,7 +97,7 @@
       "tooManyPages": "Fixed layout and OCR support PDFs up to 100 pages.",
       "tooManyTextPages": "Reflowable text without OCR supports PDFs up to 500 pages. Split the PDF into smaller files.",
       "textOutputTooLarge": "The extracted text is too large to convert. Split the PDF into smaller files.",
-      "fixedOutputTooLarge": "Fixed-layout images exceeded 64 MiB. Split the PDF into smaller files or use reflowable text.",
+      "imageOutputTooLarge": "The EPUB images exceeded 64 MiB. Split the PDF into smaller files and try again.",
       "invalidPageSize": "The PDF has a page with an invalid size.",
       "ocrFailed": "OCR couldn't read this page. Try fixed layout.",
       "ocrNoText": "OCR couldn't find readable text. Try fixed layout.",
