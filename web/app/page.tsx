@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { DragEvent, FormEvent } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, FileText, Globe2, LockKeyhole } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, ExternalLink, FileText, Globe2, LockKeyhole } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ConversionArt } from "@/components/conversion-art";
@@ -363,7 +363,18 @@ export default function Home() {
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#30353f] pt-4.5 text-[13px] leading-5 text-[#c4cdd9] lg:mt-10">
           <p className="flex items-center gap-2"><LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />{t("privacy")}</p>
-          {ready && <Button type="button" size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            {ready && <Button type="button" size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
+            <a
+              href="https://github.com/eulixir/pdf2epub"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              {t("repository")}
+              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+            </a>
+          </div>
         </footer>
       </main>
     </>
