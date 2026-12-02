@@ -222,7 +222,7 @@ export async function convertPdf(
     const bytes = await writeEpub(metadata, options.layout === "fixed"
       ? { layout: "fixed", pages: fixedPages }
       : { layout: "reflowable", chapters: splitIntoChapters(textPages, metadata.title) });
-    const stem = metadata.title.replace(/[<>:"/\\|?*]/gu, "-").slice(0, 120).replace(/[ .]+$/u, "") || "pdf";
+    const stem = metadata.title.replace(/[<>:"/\\|?*]/gu, "-").slice(0, 120).toWellFormed().replace(/[ .]+$/u, "") || "pdf";
     return { blob: new Blob([bytes], { type: "application/epub+zip" }), filename: `${stem}.epub` };
   } catch (error) {
     if (error instanceof ConversionError) throw error;

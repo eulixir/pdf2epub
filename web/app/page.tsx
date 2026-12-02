@@ -34,7 +34,7 @@ const opening: ConversionProgress = { phase: "opening", current: 0, total: 0 };
 type Session =
   | { state: "idle" }
   | { state: "busy"; progress: ConversionProgress }
-  | { state: "ready"; url: string; filename: string; total: number }
+  | { state: "ready"; url: string; blob: Blob; filename: string; total: number }
   | { state: "error"; code: ConversionErrorCode | "multipleFiles" };
 
 export default function Home() {
@@ -50,6 +50,7 @@ export default function Home() {
   const [options, setOptions] = useState(initialOptions);
   const [session, setSession] = useState<Session>({ state: "idle" });
   const [dragging, setDragging] = useState(false);
+  const [transferring, setTransferring] = useState(false);
 
   const busy = session.state === "busy";
   const ready = session.state === "ready";
@@ -86,7 +87,7 @@ export default function Home() {
   }
 
   function selectFile(selected: File) {
-    if (converting.current) return;
+    if (converting.current || transferring) return;
     const code = selected.size === 0 ? "emptyFile"
       : selected.size > MAX_PDF_SIZE ? "fileTooLarge"
       : selected.type !== "application/pdf" && !/\.pdf$/iu.test(selected.name) ? "invalidPdf"
@@ -99,7 +100,7 @@ export default function Home() {
   function dropFile(event: DragEvent<HTMLElement>) {
     event.preventDefault();
     setDragging(false);
-    if (converting.current) return;
+    if (converting.current || transferring) return;
     const files = event.dataTransfer.files;
     if (files.length === 1) selectFile(files[0]);
     if (files.length > 1) {
@@ -125,7 +126,7 @@ export default function Home() {
         setSession({ state: "busy", progress: next });
       });
       setSession({
-        state: "ready", url: URL.createObjectURL(result.blob), filename: result.filename, total: last.total,
+        state: "ready", url: URL.createObjectURL(result.blob), blob: result.blob, filename: result.filename, total: last.total,
       });
     } catch (error) {
       setSession({ state: "error", code: error instanceof ConversionError ? error.code : "conversionFailed" });
@@ -199,7 +200,7 @@ export default function Home() {
             ref={fileInput}
             type="file"
             accept=".pdf,application/pdf"
-            disabled={busy}
+            disabled={busy || transferring}
             hidden
             onChange={(event) => {
               const selected = event.currentTarget.files?.[0];
@@ -214,7 +215,7 @@ export default function Home() {
             className="studio-stage overflow-hidden rounded-[24px] border border-border bg-card px-5 pt-5 pb-6 data-[dragging=true]:border-primary sm:px-8 sm:pt-6 sm:pb-9 xl:px-12 xl:pb-[43px]"
             onDragOver={(event) => {
               event.preventDefault();
-              if (converting.current || !event.dataTransfer.types.includes("Files")) return;
+              if (converting.current || transferring || !event.dataTransfer.types.includes("Files")) return;
               event.dataTransfer.dropEffect = "copy";
               setDragging(true);
             }}
@@ -269,7 +270,7 @@ export default function Home() {
               <div className="mb-4 flex min-h-7 flex-wrap items-center justify-between gap-x-3">
                 <h2 id="settings-title" className="text-[17px] leading-6 font-semibold">{t("options")}</h2>
                 {ready && (
-                  <Button type="button" variant="ghost" size="sm" className="rounded-full text-muted-foreground" onClick={() => setSession({ state: "idle" })}>
+                  <Button type="button" variant="ghost" size="sm" disabled={transferring} className="rounded-full text-muted-foreground" onClick={() => setSession({ state: "idle" })}>
                     {t("editOptions")}
                   </Button>
                 )}
@@ -373,14 +374,14 @@ export default function Home() {
                   <Button type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>
                 )}
               </div>
-              <KindleHelp />
+              <KindleHelp book={ready ? session : undefined} onPendingChange={setTransferring} />
             </div>
           </section>
         </form>
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#30353f] pt-4.5 text-[13px] leading-5 text-[#c4cdd9] lg:mt-10">
           <p className="flex items-center gap-2"><LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />{t("privacy")}</p>
-          {ready && <Button type="button" size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
+          {ready && <Button type="button" size="sm" variant="ghost" disabled={transferring} onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
         </footer>
       </main>
     </>

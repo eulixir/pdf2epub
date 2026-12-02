@@ -5,8 +5,10 @@
   "packageManager": "bun@1.4.0",
   "scripts": {
     "dev": "bun --bun next dev --webpack",
+    "dev:usb": "PDF2EPUB_KINDLE_USB=1 bun --bun next dev --webpack --hostname 127.0.0.1",
     "build": "bun --bun next build --webpack",
     "start": "bun --bun next start",
+    "start:usb": "PDF2EPUB_KINDLE_USB=1 bun --bun next start --hostname 127.0.0.1",
     "test": "bun test",
     "postinstall": "bun scripts/ocr-assets.mjs"
   },
