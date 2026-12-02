@@ -14,15 +14,6 @@ bun run dev
 
 Open [localhost:3000](http://localhost:3000), then select or drop a PDF. Choose a layout and add book details or enable OCR if needed. The studio shows how many pages it has processed and enables the download when the EPUB is ready. The interface supports Brazilian Portuguese and English. The book language is set separately.
 
-## Transfer to a Kindle by USB
-
-Install [Calibre](https://calibre-ebook.com/download) on the computer with the connected Kindle. From `web/`, run `bun run dev:usb` in development or `bun run start:usb` after a production build. Open the Studio at `http://127.0.0.1:3000`, convert the PDF, and select **Transfer via USB** once the EPUB is ready. The local Studio converts the EPUB to AZW3 with Calibre and copies the book to the Kindle.
-
-- For MTP Kindles with USB ID `1949:9981` on macOS or Linux, connect one device and close other apps that are using it over USB.
-- If the Kindle mounts as a drive, set `PDF2EPUB_KINDLE_DOCUMENTS` to the Documents folder on the mounted drive before starting Studio, for example `PDF2EPUB_KINDLE_DOCUMENTS="/Volumes/Kindle/documents" bun run dev:usb`.
-
-USB mode listens on loopback and accepts EPUBs up to 200 MiB. It passes the generated EPUB to the Studio process on your computer for AZW3 conversion. Existing books on the Kindle are kept in place. If the cable disconnects during a copy, check the Documents folder for an incomplete AZW3 before retrying. The [Amazon USB guide](https://digprjsurvey.amazon.com/csad/help/node/TCUBEdEkbIhK07ysFu) explains how to connect different Kindle models.
-
 ## Deploy
 
 Set the project root to `web/` on a host with Bun 1.4. Install, build, and start the app from that directory.

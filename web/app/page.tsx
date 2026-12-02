@@ -6,7 +6,6 @@ import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, FileText, Globe2, LockKe
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ConversionArt } from "@/components/conversion-art";
-import { KindleHelp } from "@/components/kindle-help";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
@@ -34,7 +33,7 @@ const opening: ConversionProgress = { phase: "opening", current: 0, total: 0 };
 type Session =
   | { state: "idle" }
   | { state: "busy"; progress: ConversionProgress }
-  | { state: "ready"; url: string; blob: Blob; filename: string; total: number }
+  | { state: "ready"; url: string; filename: string; total: number }
   | { state: "error"; code: ConversionErrorCode | "multipleFiles" };
 
 export default function Home() {
@@ -50,7 +49,6 @@ export default function Home() {
   const [options, setOptions] = useState(initialOptions);
   const [session, setSession] = useState<Session>({ state: "idle" });
   const [dragging, setDragging] = useState(false);
-  const [transferring, setTransferring] = useState(false);
 
   const busy = session.state === "busy";
   const ready = session.state === "ready";
@@ -87,7 +85,7 @@ export default function Home() {
   }
 
   function selectFile(selected: File) {
-    if (converting.current || transferring) return;
+    if (converting.current) return;
     const code = selected.size === 0 ? "emptyFile"
       : selected.size > MAX_PDF_SIZE ? "fileTooLarge"
       : selected.type !== "application/pdf" && !/\.pdf$/iu.test(selected.name) ? "invalidPdf"
@@ -100,7 +98,7 @@ export default function Home() {
   function dropFile(event: DragEvent<HTMLElement>) {
     event.preventDefault();
     setDragging(false);
-    if (converting.current || transferring) return;
+    if (converting.current) return;
     const files = event.dataTransfer.files;
     if (files.length === 1) selectFile(files[0]);
     if (files.length > 1) {
@@ -126,7 +124,7 @@ export default function Home() {
         setSession({ state: "busy", progress: next });
       });
       setSession({
-        state: "ready", url: URL.createObjectURL(result.blob), blob: result.blob, filename: result.filename, total: last.total,
+        state: "ready", url: URL.createObjectURL(result.blob), filename: result.filename, total: last.total,
       });
     } catch (error) {
       setSession({ state: "error", code: error instanceof ConversionError ? error.code : "conversionFailed" });
@@ -200,7 +198,7 @@ export default function Home() {
             ref={fileInput}
             type="file"
             accept=".pdf,application/pdf"
-            disabled={busy || transferring}
+            disabled={busy}
             hidden
             onChange={(event) => {
               const selected = event.currentTarget.files?.[0];
@@ -215,7 +213,7 @@ export default function Home() {
             className="studio-stage overflow-hidden rounded-[24px] border border-border bg-card px-5 pt-5 pb-6 data-[dragging=true]:border-primary sm:px-8 sm:pt-6 sm:pb-9 xl:px-12 xl:pb-[43px]"
             onDragOver={(event) => {
               event.preventDefault();
-              if (converting.current || transferring || !event.dataTransfer.types.includes("Files")) return;
+              if (converting.current || !event.dataTransfer.types.includes("Files")) return;
               event.dataTransfer.dropEffect = "copy";
               setDragging(true);
             }}
@@ -270,7 +268,7 @@ export default function Home() {
               <div className="mb-4 flex min-h-7 flex-wrap items-center justify-between gap-x-3">
                 <h2 id="settings-title" className="text-[17px] leading-6 font-semibold">{t("options")}</h2>
                 {ready && (
-                  <Button type="button" variant="ghost" size="sm" disabled={transferring} className="rounded-full text-muted-foreground" onClick={() => setSession({ state: "idle" })}>
+                  <Button type="button" variant="ghost" size="sm" className="rounded-full text-muted-foreground" onClick={() => setSession({ state: "idle" })}>
                     {t("editOptions")}
                   </Button>
                 )}
@@ -351,37 +349,34 @@ export default function Home() {
               )}
             </div>
 
-            <div className="min-w-0">
-              <div className="flex min-h-[113px] flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-[15px] border border-border bg-card p-5 min-[460px]:flex-nowrap">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#293545] text-[#bbd8ff]">
-                    <FileText aria-hidden="true" className="size-[17px]" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold" title={ready ? session.filename : undefined}>{ready ? session.filename : t("documentName")}</p>
-                    <p className="mt-1 text-[13px] leading-[18px] text-muted-foreground">{t(ready ? "outputReady" : "outputWaiting")}</p>
-                  </div>
+            <div className="flex min-h-[113px] flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-[15px] border border-border bg-card p-5 min-[460px]:flex-nowrap">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#293545] text-[#bbd8ff]">
+                  <FileText aria-hidden="true" className="size-[17px]" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold" title={ready ? session.filename : undefined}>{ready ? session.filename : t("documentName")}</p>
+                  <p className="mt-1 text-[13px] leading-[18px] text-muted-foreground">{t(ready ? "outputReady" : "outputWaiting")}</p>
                 </div>
-                {ready ? (
-                  <Button asChild className="studio-download h-10 shrink-0 rounded-full px-4">
-                    <a ref={downloadLink} href={session.url} download={session.filename}><ArrowDownToLine aria-hidden="true" />{t("download")}</a>
-                  </Button>
-                ) : busy ? (
-                  <Button type="button" variant="outline" disabled className="h-10 shrink-0 rounded-lg px-3.5 disabled:opacity-70">
-                    <ArrowDownToLine aria-hidden="true" />{t("download")}
-                  </Button>
-                ) : (
-                  <Button type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>
-                )}
               </div>
-              <KindleHelp book={ready ? session : undefined} onPendingChange={setTransferring} />
+              {ready ? (
+                <Button asChild className="studio-download h-10 shrink-0 rounded-full px-4">
+                  <a ref={downloadLink} href={session.url} download={session.filename}><ArrowDownToLine aria-hidden="true" />{t("download")}</a>
+                </Button>
+              ) : busy ? (
+                <Button type="button" variant="outline" disabled className="h-10 shrink-0 rounded-lg px-3.5 disabled:opacity-70">
+                  <ArrowDownToLine aria-hidden="true" />{t("download")}
+                </Button>
+              ) : (
+                <Button type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>
+              )}
             </div>
           </section>
         </form>
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#30353f] pt-4.5 text-[13px] leading-5 text-[#c4cdd9] lg:mt-10">
           <p className="flex items-center gap-2"><LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />{t("privacy")}</p>
-          {ready && <Button type="button" size="sm" variant="ghost" disabled={transferring} onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
+          {ready && <Button type="button" size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
         </footer>
       </main>
     </>
