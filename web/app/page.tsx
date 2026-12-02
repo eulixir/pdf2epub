@@ -11,6 +11,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { localeCookie, locales, type Locale } from "@/i18n/locales";
@@ -147,19 +148,23 @@ export default function Home() {
               <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
               {t("labelLocal")}
             </span>
-            <label className="relative flex items-center text-muted-foreground">
-              <Globe2 aria-hidden="true" className="pointer-events-none absolute left-2.5 size-3.5" />
-              <select
+            <Select value={locale} onValueChange={changeLocale}>
+              <SelectTrigger
                 aria-label={t("language")}
-                className="appearance-none rounded-full border border-border bg-background py-1.5 pr-7 pl-8 text-[13px] text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                value={locale}
-                disabled={changingLocale}
-                onChange={(event) => changeLocale(event.target.value)}
+                aria-busy={changingLocale}
+                className="h-9 min-w-[8.5rem] rounded-full px-3 text-[13px]"
               >
-                {locales.map((code) => <option key={code} value={code} lang={code}>{languageNames[code]}</option>)}
-              </select>
-              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 size-3.5" />
-            </label>
+                <span className="flex min-w-0 items-center gap-2">
+                  <Globe2 aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                  <SelectValue />
+                </span>
+              </SelectTrigger>
+              <SelectContent align="end">
+                {locales.map((code) => (
+                  <SelectItem key={code} value={code} lang={code}>{languageNames[code]}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </header>
@@ -316,9 +321,14 @@ export default function Home() {
                       </div>
                       <div className="grid gap-2">
                         <Label htmlFor="book-language">{t("bookLanguage")}</Label>
-                        <select id="book-language" className="h-9 w-full min-w-0 rounded-md border border-input bg-card px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring" value={options.language} onChange={(event) => setOptions({ ...options, language: event.target.value })}>
-                          {bookLanguages.map((code) => <option key={code} value={code}>{t(`languages.${code}`)}</option>)}
-                        </select>
+                        <Select value={options.language} onValueChange={(language) => setOptions({ ...options, language })}>
+                          <SelectTrigger id="book-language" className="h-8 w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {bookLanguages.map((code) => <SelectItem key={code} value={code}>{t(`languages.${code}`)}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
                       </div>
                     </CollapsibleContent>
                   </Collapsible>
