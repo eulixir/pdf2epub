@@ -1,0 +1,44 @@
+{
+  "name": "pdf2epub-web",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "bun@1.4.0",
+  "scripts": {
+    "dev": "bun --bun next dev --webpack",
+    "build": "bun --bun next build --webpack",
+    "start": "bun --bun next start",
+    "test": "bun test",
+    "postinstall": "bun scripts/ocr-assets.mjs"
+  },
+  "dependencies": {
+    "@embedpdf/engine": "3.5.0",
+    "@embedpdf/engine-core": "3.5.0",
+    "@tesseract.js-data/deu": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/fra": "1.0.0",
+    "@tesseract.js-data/ita": "1.0.0",
+    "@tesseract.js-data/por": "1.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "fflate": "0.8.3",
+    "lucide-react": "1.85.0",
+    "next": "16.4.6",
+    "next-intl": "4.16.2",
+    "radix-ui": "1.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.3",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "^19",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

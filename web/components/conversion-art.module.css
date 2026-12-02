@@ -1,0 +1,206 @@
+.artwork {
+  container-type: inline-size;
+  --art-pixel: calc(100cqw / 430);
+}
+
+.glow {
+  inset: calc(1 * var(--art-pixel)) auto auto calc(-76 * var(--art-pixel));
+  width: calc(628 * var(--art-pixel));
+  height: calc(334 * var(--art-pixel));
+  background: radial-gradient(circle farthest-corner at center, #344f69, transparent 68%);
+}
+
+.pdf,
+.page,
+.epub {
+  transform-origin: top left;
+}
+
+.pdf {
+  left: calc(53 * var(--art-pixel));
+  top: calc(71 * var(--art-pixel));
+  transform: rotate(-14deg);
+}
+
+.pdfFront,
+.pdf::before {
+  width: calc(143 * var(--art-pixel));
+  height: calc(185 * var(--art-pixel));
+  border: 1px solid #e8f2ff;
+  border-radius: calc(10 * var(--art-pixel));
+}
+
+.pdf::before {
+  content: "";
+  position: absolute;
+  left: calc(10 * var(--art-pixel));
+  top: calc(9 * var(--art-pixel));
+  border-color: #a2b5c7;
+  background: #6f88a3;
+}
+
+.pdfFront {
+  gap: calc(14 * var(--art-pixel));
+  padding: calc(24 * var(--art-pixel)) calc(18 * var(--art-pixel));
+  color: #455a72;
+  background: #d4e2f2;
+  box-shadow: 0 calc(15 * var(--art-pixel)) calc(28 * var(--art-pixel)) #11172275;
+}
+
+.label {
+  font-size: calc(12 * var(--art-pixel));
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: calc(16 * var(--art-pixel));
+}
+
+.pdfLines {
+  gap: calc(8 * var(--art-pixel));
+}
+
+.pdfLines span {
+  width: calc(101 * var(--art-pixel));
+  height: calc(3 * var(--art-pixel));
+  border-radius: 2px;
+  background: #819ab6;
+}
+
+.pdfLines span:nth-child(n + 2) { background: #9db0c7; }
+.pdfLines span:nth-child(2) { width: calc(89 * var(--art-pixel)); }
+.pdfLines span:nth-child(3) { width: calc(94 * var(--art-pixel)); }
+.pdfLines span:nth-child(4) { width: calc(69 * var(--art-pixel)); }
+
+.page {
+  /* The Paper pose is the sample at 8 of 24 pages. */
+  --offset: calc(var(--conversion-progress) - 1 / 3);
+  left: calc(162 * var(--art-pixel));
+  top: calc(112 * var(--art-pixel));
+  width: calc(115 * var(--art-pixel));
+  height: calc(145 * var(--art-pixel));
+  gap: calc(8 * var(--art-pixel));
+  padding: calc(31 * var(--art-pixel)) calc(16 * var(--art-pixel));
+  border: 1px solid #96c9ff9c;
+  border-radius: calc(9 * var(--art-pixel));
+  background: #7ba8d477;
+  transform: translateX(calc(var(--offset) * 24 * var(--art-pixel))) rotate(calc(3deg + var(--offset) * 12deg));
+  transition: transform 240ms ease-out, opacity 240ms ease-out;
+}
+
+.page span {
+  width: calc(71 * var(--art-pixel));
+  height: calc(2 * var(--art-pixel));
+  border-radius: 1px;
+  background: #cef0ffa6;
+}
+
+.page span:nth-child(n + 2) { background: #baddff86; }
+.page span:nth-child(2) { width: calc(56 * var(--art-pixel)); }
+.page span:nth-child(3) { width: calc(64 * var(--art-pixel)); }
+
+.epub {
+  left: calc(225 * var(--art-pixel));
+  top: calc(61 * var(--art-pixel));
+  transform: rotate(11deg);
+  transition: transform 360ms ease-out;
+}
+
+.epub::before {
+  content: "";
+  position: absolute;
+  left: calc(9 * var(--art-pixel));
+  top: calc(7 * var(--art-pixel));
+  width: calc(146 * var(--art-pixel));
+  height: calc(201 * var(--art-pixel));
+  border: 1px solid #c6ddf7;
+  border-radius: calc(8 * var(--art-pixel));
+  background: #bbd5f0;
+}
+
+.cover {
+  width: calc(147 * var(--art-pixel));
+  height: calc(203 * var(--art-pixel));
+  border: 1px solid #96c8ff;
+  border-radius: calc(9 * var(--art-pixel));
+  color: #e5f2ff;
+  background: linear-gradient(155deg, #568ac2, #304e74 74%);
+  box-shadow: 0 calc(14 * var(--art-pixel)) calc(30 * var(--art-pixel)) #10162280;
+}
+
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(11 * var(--art-pixel));
+  width: 1px;
+  background: #bad7ff70;
+}
+
+.cover .label {
+  left: calc(29 * var(--art-pixel));
+  top: calc(24 * var(--art-pixel));
+  letter-spacing: 0.05em;
+}
+
+.bookIcon {
+  left: calc(43 * var(--art-pixel));
+  top: calc(74 * var(--art-pixel));
+}
+
+.bookIcon span {
+  position: absolute;
+  width: calc(32 * var(--art-pixel));
+  height: calc(47 * var(--art-pixel));
+  border: 1px solid #c1dbfa;
+  border-radius: 4px 7px 3px 4px;
+  background: #daeaf743;
+  transform: rotate(-8deg);
+  transform-origin: top left;
+}
+
+.bookIcon span + span {
+  left: calc(30 * var(--art-pixel));
+  border-radius: 7px 4px 4px 3px;
+  transform: rotate(8deg);
+}
+
+.coverLines {
+  left: calc(40 * var(--art-pixel));
+  top: calc(148 * var(--art-pixel));
+  gap: calc(7 * var(--art-pixel));
+}
+
+.coverLines span {
+  width: calc(70 * var(--art-pixel));
+  height: calc(2 * var(--art-pixel));
+  border-radius: 1px;
+  background: #cadffa86;
+}
+
+.coverLines span + span {
+  width: calc(52 * var(--art-pixel));
+  background: #cadffa60;
+}
+
+.artwork:is([data-phase="idle"], [data-phase="error"]) .page {
+  opacity: 0.45;
+}
+
+.artwork:is([data-phase="packaging"], [data-phase="ready"]) .page {
+  opacity: 0;
+}
+
+.artwork:is([data-phase="packaging"], [data-phase="ready"]) .epub {
+  transform: translateX(calc(8 * var(--art-pixel))) rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artwork .page {
+    transform: rotate(3deg);
+    transition: none;
+  }
+
+  .artwork .epub,
+  .artwork:is([data-phase="packaging"], [data-phase="ready"]) .epub {
+    transform: rotate(11deg);
+    transition: none;
+  }
+}

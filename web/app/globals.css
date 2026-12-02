@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-md: var(--radius);
+}
+
+:root {
+  color-scheme: dark;
+  --background: #14171d;
+  --foreground: #f5f5f7;
+  --card: #1b2029;
+  --primary: #70b5ff;
+  --primary-foreground: #0e2135;
+  --secondary: #242c39;
+  --secondary-foreground: #dce3ed;
+  --muted: #26303d;
+  --muted-foreground: #a6b1c1;
+  --accent: #293545;
+  --accent-foreground: #dbe9fa;
+  --destructive: #ffa7a2;
+  --border: #384251;
+  --input: #465366;
+  --ring: #70b5ff;
+  --radius: 0.625rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-width: 0;
+  }
+
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.studio-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5.556vw, 80px);
+}
+
+.studio-stage {
+  transition: border-color 100ms linear;
+}
+
+.studio-download {
+  animation: studio-download-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes studio-download-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-stage {
+    transition: none;
+  }
+
+  .studio-download {
+    animation: none;
+  }
+}

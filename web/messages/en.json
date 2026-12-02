@@ -1,0 +1,99 @@
+{
+  "Metadata": {
+    "title": "PDF2EPUB Studio",
+    "description": "Convert PDFs to EPUB in your browser. Your files stay on your device."
+  },
+  "Studio": {
+    "language": "Interface language",
+    "labelLocal": "Local processing",
+    "privacy": "The PDF and EPUB stay on your device.",
+    "pageTitle": "PDF to EPUB.",
+    "selectedTitle": "Ready to convert.",
+    "busyTitle": "Conversion in progress",
+    "readyTitle": "Your EPUB is ready.",
+    "errorTitle": "Conversion failed.",
+    "dropTitle": "Drop your PDF here",
+    "fileLimit": "PDF up to {max} MiB",
+    "choosePdf": "Choose PDF",
+    "changePdf": "Change PDF",
+    "options": "Conversion options",
+    "layout": "Layout",
+    "ocr": "Recognize text (OCR)",
+    "ocrShort": "OCR",
+    "ocrHint": "For scanned documents up to {max} pages. Defaults to English if no book language is set.",
+    "ocrOff": "Off",
+    "ocrOn": "On",
+    "metadata": "Book details",
+    "optional": "Optional",
+    "title": "Title",
+    "author": "Author",
+    "bookLanguage": "Book language",
+    "autoMetadata": "Read from PDF when available",
+    "documentName": "EPUB file",
+    "outputWaiting": "Waiting for conversion",
+    "outputReady": "EPUB ready",
+    "convert": "Convert to EPUB",
+    "download": "Download EPUB",
+    "editOptions": "Edit options",
+    "anotherPdf": "Convert another PDF",
+    "pages": "Pages processed",
+    "pagesValue": "{current} of {total}",
+    "fixedLimit": "Fixed layout supports PDFs up to {max} pages.",
+    "selectedDescription": "Choose a book format and start the conversion.",
+    "idleDescription": "Turn PDFs into ebooks right in your browser.",
+    "readyDescription": "Download the book to read in your EPUB app.",
+    "formats": {
+      "reflowable": "Reflowable text",
+      "fixed": "Fixed layout"
+    },
+    "languages": {
+      "und": "Not specified",
+      "pt": "Portuguese",
+      "en": "English",
+      "es": "Spanish",
+      "fr": "French",
+      "de": "German",
+      "it": "Italian"
+    },
+    "phases": {
+      "opening": {
+        "title": "Opening PDF",
+        "description": "Preparing the file in your browser."
+      },
+      "extracting": {
+        "title": "Extracting text",
+        "description": "Organizing the text and chapters."
+      },
+      "rendering": {
+        "title": "Rendering pages",
+        "description": "Keeping the original appearance of the pages in the EPUB."
+      },
+      "ocr": {
+        "title": "Recognizing text",
+        "description": "Reading the text on the scanned page."
+      },
+      "packaging": {
+        "title": "Creating EPUB",
+        "description": "Assembling the pages into the finished file."
+      }
+    },
+    "errors": {
+      "emptyFile": "The selected file is empty.",
+      "multipleFiles": "Select one PDF at a time.",
+      "fileTooLarge": "Choose a PDF up to 25 MiB.",
+      "invalidPdf": "Choose a valid PDF file.",
+      "invalidLanguage": "Choose a valid language for the EPUB.",
+      "unsupportedOcrLanguage": "Use OCR with reflowable text and one of the listed languages.",
+      "noPages": "The PDF has no pages.",
+      "tooManyPages": "Fixed layout and OCR support PDFs up to 100 pages.",
+      "invalidPageSize": "The PDF has a page with an invalid size.",
+      "ocrFailed": "OCR couldn't read this page. Try fixed layout.",
+      "ocrNoText": "OCR couldn't find readable text. Try fixed layout.",
+      "noText": "The PDF has no readable text. Turn on OCR or use fixed layout.",
+      "passwordProtected": "This PDF is password-protected.",
+      "unreadablePdf": "The PDF couldn't be opened. The file might be damaged.",
+      "forbidden": "The PDF restricts the operations needed for conversion.",
+      "conversionFailed": "Conversion failed. Try again or choose another PDF."
+    }
+  }
+}
