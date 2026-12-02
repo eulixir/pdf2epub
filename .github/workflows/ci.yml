@@ -26,5 +26,5 @@ jobs:
       - run: bun audit
       - run: bun test
       - run: bun run build
-      - run: bunx --no-install playwright install --with-deps --only-shell chromium
+      - run: bunx --no-install playwright install --only-shell chromium
       - run: bun run test:browser
