@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { DragEvent, FormEvent } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, ExternalLink, FileText, Globe2, LockKeyhole } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, FileText, Globe2, LockKeyhole } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ConversionArt } from "@/components/conversion-art";
@@ -136,14 +136,14 @@ export default function Home() {
   return (
     <>
       <header className="border-b border-[#30353f]">
-        <div className="studio-shell flex h-[77px] items-center justify-between gap-4">
+        <div className="studio-shell flex h-[77px] items-center justify-between gap-2 sm:gap-4">
           <div className="flex shrink-0 items-center gap-2.5 text-[17px] font-semibold tracking-[-0.045em]">
             <span className="grid size-7 place-items-center rounded-[7px] bg-[#293545] text-[#bbd8ff]">
               <FileText aria-hidden="true" className="size-4" />
             </span>
             pdf2epub
           </div>
-          <div className="flex items-center gap-5 sm:gap-6">
+          <div className="flex items-center gap-2 sm:gap-5">
             <span className="hidden items-center gap-2 text-[13px] font-medium text-[#cad1dc] sm:inline-flex">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
               {t("labelLocal")}
@@ -152,10 +152,10 @@ export default function Home() {
               <SelectTrigger
                 aria-label={t("language")}
                 aria-busy={changingLocale}
-                className="h-9 min-w-[8.5rem] rounded-full px-3 text-[13px]"
+                className="h-9 rounded-full px-2.5 text-[13px] sm:min-w-[8.5rem] sm:px-3"
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <Globe2 aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                  <Globe2 aria-hidden="true" className="hidden size-3.5 shrink-0 text-muted-foreground sm:block" />
                   <SelectValue />
                 </span>
               </SelectTrigger>
@@ -165,6 +165,19 @@ export default function Home() {
                 ))}
               </SelectContent>
             </Select>
+            <Button asChild variant="outline" size="icon" className="size-9 rounded-full">
+              <a
+                href="https://github.com/eulixir/pdf2epub"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("repository")}
+                title={t("repository")}
+              >
+                <svg aria-hidden="true" className="size-[18px]" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+                </svg>
+              </a>
+            </Button>
           </div>
         </div>
       </header>
@@ -363,18 +376,7 @@ export default function Home() {
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#30353f] pt-4.5 text-[13px] leading-5 text-[#c4cdd9] lg:mt-10">
           <p className="flex items-center gap-2"><LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />{t("privacy")}</p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            {ready && <Button type="button" size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
-            <a
-              href="https://github.com/eulixir/pdf2epub"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            >
-              {t("repository")}
-              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
-            </a>
-          </div>
+          {ready && <Button type="button" size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
         </footer>
       </main>
     </>
