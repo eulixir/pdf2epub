@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 
 permissions:
@@ -23,5 +23,8 @@ jobs:
         with:
           bun-version-file: web/package.json
       - run: bun install --frozen-lockfile
+      - run: bun audit
       - run: bun test
       - run: bun run build
+      - run: bunx --no-install playwright install --with-deps --only-shell chromium
+      - run: bun run test:browser

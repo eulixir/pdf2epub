@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import type { DragEvent, FormEvent } from "react";
+import type { DragEvent, FormEvent, MouseEvent } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, FileText, Globe2, LockKeyhole } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -16,13 +16,14 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { localeCookie, locales, type Locale } from "@/i18n/locales";
 import {
-  ConversionError,
   MAX_IMAGE_PAGES,
   MAX_PDF_SIZE,
+  MAX_TEXT_PAGES,
   type ConversionErrorCode,
   type ConversionProgress,
   type ConvertOptions,
 } from "@/lib/convert";
+import type { ConversionMessage, ConversionRequest } from "@/lib/convert.worker";
 
 const initialOptions: ConvertOptions = { title: "", author: "", language: "und", layout: "reflowable", ocr: false };
 const bookLanguages = ["und", "pt", "en", "es", "fr", "de", "it"] as const;
@@ -32,6 +33,7 @@ const opening: ConversionProgress = { phase: "opening", current: 0, total: 0 };
 
 type Session =
   | { state: "idle" }
+  | { state: "cancelled" }
   | { state: "busy"; progress: ConversionProgress }
   | { state: "ready"; url: string; filename: string; total: number }
   | { state: "error"; code: ConversionErrorCode | "multipleFiles" };
@@ -45,7 +47,8 @@ export default function Home() {
   const fileInput = useRef<HTMLInputElement>(null);
   const downloadLink = useRef<HTMLAnchorElement>(null);
   const convertButton = useRef<HTMLButtonElement>(null);
-  const converting = useRef(false);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const converting = useRef<Worker | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [options, setOptions] = useState(initialOptions);
   const [session, setSession] = useState<Session>({ state: "idle" });
@@ -53,7 +56,7 @@ export default function Home() {
 
   const busy = session.state === "busy";
   const ready = session.state === "ready";
-  const canRetry = session.state === "error" && file !== null;
+  const canRetry = (session.state === "error" || session.state === "cancelled") && file !== null;
   const progress = busy ? session.progress : null;
   const downloadUrl = ready ? session.url : null;
   const total = ready ? session.total : progress?.total ?? 0;
@@ -68,6 +71,7 @@ export default function Home() {
     if (progress) return { title: t(`phases.${progress.phase}.title`), detail: t(`phases.${progress.phase}.description`) };
     if (ready) return { title: t("outputReady"), detail: t("readyDescription") };
     if (session.state === "error") return { title: t("errorTitle"), detail: t(`errors.${session.code}`) };
+    if (session.state === "cancelled") return { title: t("cancelledTitle"), detail: t("selectedDescription") };
     return { title: file ? file.name : t("dropTitle"), detail: t(file ? "selectedDescription" : "idleDescription") };
   }
 
@@ -80,8 +84,14 @@ export default function Home() {
   }, [downloadUrl]);
 
   useEffect(() => {
+    if (busy) cancelButton.current?.focus();
     if (canRetry) convertButton.current?.focus();
-  }, [canRetry]);
+  }, [busy, canRetry]);
+
+  useEffect(() => () => {
+    converting.current?.terminate();
+    converting.current = null;
+  }, []);
 
   function changeLocale(nextLocale: string) {
     if (!locales.some((supported) => supported === nextLocale)) return;
@@ -113,29 +123,59 @@ export default function Home() {
     }
   }
 
-  async function convert(event: FormEvent<HTMLFormElement>) {
+  function stopConversion(worker: Worker) {
+    if (converting.current !== worker) return false;
+    converting.current = null;
+    worker.terminate();
+    return true;
+  }
+
+  function cancelConversion(event: MouseEvent<HTMLButtonElement>) {
+    // React restores the submit button before the click's default action.
+    event.preventDefault();
+    const worker = converting.current;
+    if (worker && stopConversion(worker)) setSession({ state: "cancelled" });
+  }
+
+  function convert(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file || ready || converting.current) return;
 
-    converting.current = true;
-    setSession({ state: "busy", progress: opening });
-    let last: ConversionProgress = opening;
+    let worker: Worker;
     try {
-      const { convertPdf } = await import("@/lib/convert");
-      const result = await convertPdf(file, {
-        ...options,
-        ocr: options.layout === "reflowable" && options.ocr,
-      }, (next) => {
-        last = next;
-        setSession({ state: "busy", progress: next });
-      });
-      setSession({
-        state: "ready", url: URL.createObjectURL(result.blob), filename: result.filename, total: last.total,
-      });
-    } catch (error) {
-      setSession({ state: "error", code: error instanceof ConversionError ? error.code : "conversionFailed" });
-    } finally {
-      converting.current = false;
+      worker = new Worker(new URL("../lib/convert.worker.ts", import.meta.url));
+    } catch {
+      setSession({ state: "error", code: "conversionFailed" });
+      return;
+    }
+
+    converting.current = worker;
+    setSession({ state: "busy", progress: opening });
+    let total = 0;
+    const fail = () => {
+      if (stopConversion(worker)) setSession({ state: "error", code: "conversionFailed" });
+    };
+    worker.onerror = fail;
+    worker.onmessageerror = fail;
+    worker.onmessage = ({ data }: MessageEvent<ConversionMessage>) => {
+      if (converting.current !== worker) return;
+      if (data.type === "progress") {
+        total = data.progress.total;
+        setSession({ state: "busy", progress: data.progress });
+        return;
+      }
+
+      stopConversion(worker);
+      if (data.type === "error") {
+        setSession({ state: "error", code: data.code });
+        return;
+      }
+      setSession({ state: "ready", url: URL.createObjectURL(data.blob), filename: data.filename, total });
+    };
+    try {
+      worker.postMessage({ file, options: { ...options, ocr: options.layout === "reflowable" && options.ocr } } satisfies ConversionRequest);
+    } catch {
+      fail();
     }
   }
 
@@ -316,11 +356,11 @@ export default function Home() {
                       </div>
                     )}
                   </div>
-                  {(options.layout === "fixed" || options.ocr) && (
-                    <p id="mode-hint" className="mt-2 text-[13px] text-muted-foreground">
-                      {t(options.layout === "fixed" ? "fixedLimit" : "ocrHint", { max: MAX_IMAGE_PAGES })}
-                    </p>
-                  )}
+                  <p id="mode-hint" className="mt-2 text-[13px] text-muted-foreground">
+                    {options.layout === "fixed" ? t("fixedLimit", { max: MAX_IMAGE_PAGES })
+                      : options.ocr ? t("ocrHint", { max: MAX_IMAGE_PAGES })
+                        : t("textLimit", { max: MAX_TEXT_PAGES })}
+                  </p>
                   <Collapsible className="mt-3.5">
                     <CollapsibleTrigger asChild>
                       <Button type="button" variant="ghost" className="group -ml-2.5 h-8 rounded-full px-2.5">
@@ -370,8 +410,8 @@ export default function Home() {
                   <a ref={downloadLink} href={session.url} download={session.filename}><ArrowDownToLine aria-hidden="true" />{t("download")}</a>
                 </Button>
               ) : busy ? (
-                <Button type="button" variant="outline" disabled className="h-10 shrink-0 rounded-lg px-3.5 disabled:opacity-70">
-                  <ArrowDownToLine aria-hidden="true" />{t("download")}
+                <Button ref={cancelButton} type="button" variant="outline" onClick={cancelConversion} className="h-10 shrink-0 rounded-full px-4">
+                  {t("cancelConversion")}
                 </Button>
               ) : (
                 <Button ref={convertButton} type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>

@@ -5,6 +5,8 @@ import { cleanText, splitIntoChapters, type TextPage } from "./text";
 
 export const MAX_PDF_SIZE = 25 * 1024 ** 2;
 export const MAX_IMAGE_PAGES = 100;
+export const MAX_TEXT_PAGES = 500;
+const MAX_TEXT_LENGTH = 8_000_000;
 const MAX_FIXED_IMAGE_BYTES = 64 * 1024 ** 2;
 export const OCR_LANGUAGES: Readonly<Record<string, string>> = {
   und: "eng", en: "eng", pt: "por", es: "spa", fr: "fra", de: "deu", it: "ita",
@@ -25,6 +27,8 @@ export type ConversionErrorCode =
   | "unsupportedOcrLanguage"
   | "noPages"
   | "tooManyPages"
+  | "tooManyTextPages"
+  | "textOutputTooLarge"
   | "fixedOutputTooLarge"
   | "invalidPageSize"
   | "ocrFailed"
@@ -64,11 +68,13 @@ async function startOcr(language: string): Promise<OcrWorker> {
   });
 }
 
-async function readOutline(doc: DocumentHandle) {
+async function readOutline(doc: DocumentHandle, countText: (text: string) => void) {
   const bookmarks = new Map<number, { title: string; destination: PageDestination }[]>();
   const outline = await doc.outline.get().catch(() => null);
   for (const item of outline?.items ?? []) {
-    if (item.target?.kind !== "goto" || !normalize(item.title)) continue;
+    if (item.target?.kind !== "goto") continue;
+    countText(item.title);
+    if (!normalize(item.title)) continue;
     const { destination } = item.target;
     const id = destination.page.objectNumber;
     const entries = bookmarks.get(id) ?? [];
@@ -82,15 +88,18 @@ async function readTextPage(
   page: PageHandle,
   info: PageLayout,
   bookmarks: Awaited<ReturnType<typeof readOutline>>,
+  countText: (text: string) => void,
   recognizedText?: string,
 ): Promise<TextPage> {
   const starts = new Map<number, { x: number; y: number; height: number }>();
   let text = recognizedText ?? "";
+  countText(text);
   if (!hasText(text)) {
     const snapshot = await page.text.get();
+    text = snapshot.text;
+    countText(text);
     const visual = await page.text.layout();
     const { boundaryTextOffset } = await import("@embedpdf/engine-core");
-    text = snapshot.text;
     for (const run of visual.runs) {
       starts.set(boundaryTextOffset(snapshot, run.start), run.rect);
     }
@@ -174,8 +183,9 @@ export async function convertPdf(
     const { pages } = await doc.pages.list();
     const total = pages.length;
     if (!total) throw new ConversionError("noPages");
-    if ((options.layout === "fixed" || ocrLanguage) && total > MAX_IMAGE_PAGES) {
-      throw new ConversionError("tooManyPages");
+    const usesImages = options.layout === "fixed" || !!ocrLanguage;
+    if (total > (usesImages ? MAX_IMAGE_PAGES : MAX_TEXT_PAGES)) {
+      throw new ConversionError(usesImages ? "tooManyPages" : "tooManyTextPages");
     }
 
     const pdfMetadata = await doc.metadata.get();
@@ -186,8 +196,13 @@ export async function convertPdf(
     };
     const fixedPages: FixedPage[] = [];
     let fixedImageBytes = 0;
+    let textLength = 0;
+    const countText = (text: string) => {
+      textLength += text.length;
+      if (textLength > MAX_TEXT_LENGTH) throw new ConversionError("textOutputTooLarge");
+    };
     const textPages: TextPage[] = [];
-    const bookmarks = options.layout === "reflowable" ? await readOutline(doc) : new Map();
+    const bookmarks = options.layout === "reflowable" ? await readOutline(doc, countText) : new Map();
     const phase = options.layout === "fixed" ? "rendering" : ocrLanguage ? "ocr" : "extracting";
     onProgress({ phase, current: 0, total });
 
@@ -210,7 +225,7 @@ export async function convertPdf(
             throw new ConversionError("ocrFailed", { cause: error });
           }
         }
-        textPages.push(await readTextPage(page, info, bookmarks, recognizedText));
+        textPages.push(await readTextPage(page, info, bookmarks, countText, recognizedText));
       }
       onProgress({ phase, current: index + 1, total });
     }
