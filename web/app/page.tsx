@@ -6,6 +6,7 @@ import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, FileText, Globe2, LockKe
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ConversionArt } from "@/components/conversion-art";
+import { KindleHelp } from "@/components/kindle-help";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
@@ -349,27 +350,30 @@ export default function Home() {
               )}
             </div>
 
-            <div className="flex min-h-[113px] flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-[15px] border border-border bg-card p-5 min-[460px]:flex-nowrap">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#293545] text-[#bbd8ff]">
-                  <FileText aria-hidden="true" className="size-[17px]" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold" title={ready ? session.filename : undefined}>{ready ? session.filename : t("documentName")}</p>
-                  <p className="mt-1 text-[13px] leading-[18px] text-muted-foreground">{t(ready ? "outputReady" : "outputWaiting")}</p>
+            <div className="min-w-0">
+              <div className="flex min-h-[113px] flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-[15px] border border-border bg-card p-5 min-[460px]:flex-nowrap">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#293545] text-[#bbd8ff]">
+                    <FileText aria-hidden="true" className="size-[17px]" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold" title={ready ? session.filename : undefined}>{ready ? session.filename : t("documentName")}</p>
+                    <p className="mt-1 text-[13px] leading-[18px] text-muted-foreground">{t(ready ? "outputReady" : "outputWaiting")}</p>
+                  </div>
                 </div>
+                {ready ? (
+                  <Button asChild className="studio-download h-10 shrink-0 rounded-full px-4">
+                    <a ref={downloadLink} href={session.url} download={session.filename}><ArrowDownToLine aria-hidden="true" />{t("download")}</a>
+                  </Button>
+                ) : busy ? (
+                  <Button type="button" variant="outline" disabled className="h-10 shrink-0 rounded-lg px-3.5 disabled:opacity-70">
+                    <ArrowDownToLine aria-hidden="true" />{t("download")}
+                  </Button>
+                ) : (
+                  <Button type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>
+                )}
               </div>
-              {ready ? (
-                <Button asChild className="studio-download h-10 shrink-0 rounded-full px-4">
-                  <a ref={downloadLink} href={session.url} download={session.filename}><ArrowDownToLine aria-hidden="true" />{t("download")}</a>
-                </Button>
-              ) : busy ? (
-                <Button type="button" variant="outline" disabled className="h-10 shrink-0 rounded-lg px-3.5 disabled:opacity-70">
-                  <ArrowDownToLine aria-hidden="true" />{t("download")}
-                </Button>
-              ) : (
-                <Button type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>
-              )}
+              <KindleHelp />
             </div>
           </section>
         </form>

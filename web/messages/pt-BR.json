@@ -3,6 +3,16 @@
     "title": "PDF2EPUB Estúdio",
     "description": "Converta PDFs em EPUB no navegador. Seus arquivos ficam no seu dispositivo."
   },
+  "Kindle": {
+    "title": "Como ler no Kindle",
+    "onlineTitle": "Pelo site da Amazon",
+    "onlineInstructions": "Baixe o EPUB e envie o arquivo pelo Send to Kindle, usando a mesma conta do seu Kindle. Depois, sincronize o aparelho para encontrar o livro na biblioteca.",
+    "openAmazon": "Abrir Send to Kindle",
+    "usbTitle": "Por cabo USB",
+    "usbInstructions": "Para um Kindle compatível com AZW3, converta o EPUB no Calibre e copie o arquivo convertido para a pasta Documents do Kindle conectado.",
+    "calibreGuide": "Conversão com Calibre",
+    "usbGuide": "Guia USB da Amazon"
+  },
   "Studio": {
     "language": "Idioma da interface",
     "labelLocal": "Processamento local",
