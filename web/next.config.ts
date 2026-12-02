@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { defaultLocale, localePaths } from "./i18n/locales";
 
 const workerPolicy = {
   key: "Content-Security-Policy-Report-Only",
@@ -8,6 +9,9 @@ const workerPolicy = {
 
 const config: NextConfig = {
   agentRules: false,
+  async rewrites() {
+    return [{ source: localePaths.en, destination: localePaths[defaultLocale] }];
+  },
   async headers() {
     return [
       {

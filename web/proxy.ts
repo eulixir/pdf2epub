@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { defaultLocale, localeHeader, localePaths } from "./i18n/locales";
 
 export function proxy(request: NextRequest) {
-  if (process.env.NODE_ENV !== "production") return NextResponse.next();
+  const english = request.nextUrl.pathname === localePaths.en;
+  const headers = new Headers(request.headers);
+  headers.set(localeHeader, english ? "en" : defaultLocale);
+
+  if (process.env.NODE_ENV !== "production") return NextResponse.next({ request: { headers } });
 
   const nonce = crypto.randomUUID();
   const policy = [
@@ -19,7 +24,6 @@ export function proxy(request: NextRequest) {
   ].join("; ");
 
   // Next reads the request policy to put the same nonce on its rendered scripts.
-  const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });
   // Leave Reporting-Endpoints unset so browsers can surface reports locally.
@@ -27,4 +31,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: "/" };
+export const config = { matcher: ["/", "/en"] };

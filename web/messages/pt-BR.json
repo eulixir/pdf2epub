@@ -1,18 +1,23 @@
 {
   "Metadata": {
-    "title": "EpubGo — Conversor de PDF para EPUB",
-    "description": "Converta PDFs em EPUB no navegador. Seus arquivos ficam no seu dispositivo."
+    "title": "Conversor de PDF para EPUB grátis e online | EpubGo",
+    "description": "Converta PDF para EPUB grátis no navegador, sem enviar arquivos. Escolha texto adaptável, layout fixo ou OCR para PDFs digitalizados e baixe seu EPUB."
   },
   "Studio": {
     "language": "Idioma da interface",
     "labelLocal": "Processamento local",
     "privacy": "O PDF e o EPUB ficam neste dispositivo.",
     "repository": "Código no GitHub",
-    "pageTitle": "PDF para EPUB.",
-    "selectedTitle": "Pronto para converter.",
-    "busyTitle": "Conversão em andamento",
+    "pageTitle": "Conversor de PDF para EPUB",
     "cancelledTitle": "Conversão cancelada",
-    "readyTitle": "Seu EPUB está pronto.",
+    "guide": {
+      "title": "Como converter PDF para EPUB",
+      "steps": "Selecione um PDF de até {max} MiB, escolha um modo de conversão e clique em Converter para EPUB. Quando terminar, baixe o livro. O processamento é gratuito e acontece no seu navegador.",
+      "reflowable": "Use quando o PDF tem texto selecionável e você quer ajustar o tamanho da fonte no leitor. O EPUB organiza o texto em capítulos e inclui um sumário.",
+      "fixed": "Use para preservar tabelas, imagens e colunas. Cada página vira uma imagem no EPUB e o texto fica sem seleção ou ajuste de tamanho.",
+      "scannedTitle": "PDF digitalizado (OCR)",
+      "scanned": "Se o PDF é uma digitalização, ative o OCR no modo Texto adaptável e escolha o idioma do livro para reconhecer o texto das páginas."
+    },
     "errorTitle": "Não foi possível converter.",
     "dropTitle": "Arraste seu PDF para cá",
     "fileLimit": "PDF de até {max} MiB",

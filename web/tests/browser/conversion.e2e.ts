@@ -12,15 +12,14 @@ for (const ocr of [false, true]) {
       const url = new URL(request.url());
       if (!["http:", "https:"].includes(url.protocol)) return;
       requests.push(url.pathname);
-      const appAsset = url.pathname === "/" || url.pathname.startsWith("/_next/static/") || (ocr && url.pathname.startsWith("/ocr/"));
+      const appAsset = url.pathname === "/en" || url.pathname.startsWith("/_next/static/") || (ocr && url.pathname.startsWith("/ocr/"));
       if (url.origin !== baseURL || !appAsset || request.method() !== "GET" || request.postDataBuffer() !== null || url.search) {
         unexpectedRequests.push(`${request.method()} ${url.href}`);
       }
     });
     page.on("worker", (worker) => workers.push(worker.url()));
     page.on("websocket", (socket) => unexpectedRequests.push(socket.url()));
-    await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
-    const response = await page.goto("/");
+    const response = await page.goto("/en");
     expect(response?.headers()).toMatchObject({
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
@@ -47,9 +46,8 @@ for (const ocr of [false, true]) {
   });
 }
 
-test("cancels OCR while the worker is loading and retries the same PDF", async ({ context, page, baseURL }) => {
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
-  await page.goto("/");
+test("cancels OCR while the worker is loading and retries the same PDF", async ({ context, page }) => {
+  await page.goto("/en");
   const buffer = await scannedPdf(page);
   await page.locator('input[type="file"]').setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer });
   await page.getByRole("switch", { name: "Recognize text (OCR)" }).check();

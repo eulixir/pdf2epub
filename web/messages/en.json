@@ -1,18 +1,23 @@
 {
   "Metadata": {
-    "title": "EpubGo — PDF to EPUB Converter",
-    "description": "Convert PDFs to EPUB in your browser. Your files stay on your device."
+    "title": "Free Online PDF to EPUB Converter | EpubGo",
+    "description": "Convert PDF to EPUB for free in your browser. Choose reflowable text, fixed layout, or OCR for scanned PDFs and download your EPUB without uploading a file."
   },
   "Studio": {
     "language": "Interface language",
     "labelLocal": "Local processing",
     "privacy": "The PDF and EPUB stay on your device.",
     "repository": "Source on GitHub",
-    "pageTitle": "PDF to EPUB.",
-    "selectedTitle": "Ready to convert.",
-    "busyTitle": "Conversion in progress",
+    "pageTitle": "PDF to EPUB Converter",
     "cancelledTitle": "Conversion cancelled",
-    "readyTitle": "Your EPUB is ready.",
+    "guide": {
+      "title": "How to convert PDF to EPUB",
+      "steps": "Select a PDF up to {max} MiB, choose a conversion mode, and click Convert to EPUB. Download the book when it is ready. Conversion is free and runs in your browser.",
+      "reflowable": "Use this for PDFs with selectable text if you want to change the font size on your reader. The EPUB organizes the text into chapters and includes a table of contents.",
+      "fixed": "Use this to preserve tables, illustrations, and columns. Each page becomes an image in the EPUB, so the text cannot be selected or resized.",
+      "scannedTitle": "Scanned PDFs (OCR)",
+      "scanned": "If your PDF is a scan, turn on OCR in reflowable mode and choose the book language to recognize the text on each page."
+    },
     "errorTitle": "Conversion failed.",
     "dropTitle": "Drop your PDF here",
     "fileLimit": "PDF up to {max} MiB",
