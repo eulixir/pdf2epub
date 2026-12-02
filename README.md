@@ -1,43 +1,55 @@
 # EpubGo
 
-EpubGo converts PDFs into EPUB 3 in the browser. The TypeScript app uses Next.js, Tailwind CSS, and shadcn/ui. PDFium runs in WebAssembly inside a Web Worker. The PDF and the generated EPUB stay on the device, and Next.js serves the app and its assets.
+EpubGo is a PDF-to-EPUB 3 converter that runs in your browser. Your PDF and the generated EPUB stay on your device.
+
+**Production domain** — `epubgo.com`. See [Deploy to Vercel](#deploy-to-vercel) for setup.
+
+## Convert a PDF
+
+1. Select or drop a PDF of up to 25 MiB.
+2. Choose a conversion mode and optionally set the book title, author, and language.
+3. Convert and download the EPUB when it is ready.
+
+| Mode | Best for | Output |
+| --- | --- | --- |
+| Reflowable | PDFs with selectable text | Adjustable text, chapters, and a table of contents. Complex layouts can lose their reading order or structure, and embedded images are omitted. |
+| Reflowable with OCR | Scanned PDFs | Recognized text in English, Portuguese, Spanish, French, German, or Italian. |
+| Fixed layout | Tables, diagrams, and multi-column layouts | One image per page to preserve the original appearance. Page text is neither selectable nor adjustable. |
+
+Fixed layout and OCR support PDFs of up to 100 pages. The interface is available in Brazilian Portuguese and English. You can choose the book language separately.
 
 ## Run locally
 
-Use Bun 1.4 to install dependencies and run the Next.js app. Run these commands from the repository root.
+Install Bun 1.4, then clone and start the Next.js app.
 
 ```bash
-cd web
+git clone https://github.com/eulixir/epubgo.git
+cd epubgo/web
 bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000), then select or drop a PDF. Choose a layout and add book details or enable OCR if needed. The studio shows how many pages it has processed and enables the download when the EPUB is ready. The interface supports Brazilian Portuguese and English. The book language is set separately.
+Open [localhost:3000](http://localhost:3000). From `web/`, run `bun test` for the web tests or `bun run build && bun run start` to test the production build locally.
 
-## Deploy
+## Deploy to Vercel
 
-Set the project root to `web/` on a host with Bun 1.4. Install, build, and start the app from that directory.
+1. Push the branch containing `web/` to GitHub, then import [`eulixir/epubgo`](https://github.com/eulixir/epubgo) into Vercel. Choose **Next.js** as the framework preset and `web` as the root directory. Use `bun install --frozen-lockfile` for installation and `bun run build` for the build. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
+2. Add `epubgo.com` in **Settings → Domains** and copy the DNS records Vercel provides into Cloudflare. Set those records to **DNS only**, then wait for Vercel to verify the domain and provision HTTPS. [Vercel domain setup](https://vercel.com/docs/domains/set-up-custom-domain) · [Cloudflare proxy configuration](https://vercel.com/kb/guide/vercel-waf-vs-cloudflare-waf)
+3. Open the site over HTTPS, check `GET /api/health`, and convert a sample PDF.
 
-```bash
-bun install --frozen-lockfile
-bun run build && bun run start
-```
+## Project structure
 
-Use `GET /api/health` for the deployment health check. The app serves the PDFium worker and WebAssembly from its own origin. The install step prepares the Tesseract worker, WebAssembly, and language models for the same host. The browser loads OCR assets when it needs to recognize text.
-
-## Conversion modes
-
-- **Reflowable** produces adjustable text, chapters, and a navigable table of contents. It works best with selectable text. Complex layouts can lose their reading order or structure, and embedded images are omitted.
-- **Reflowable with OCR** recognizes text from scanned pages. OCR supports English, Portuguese, Spanish, French, German, and Italian.
-- **Fixed layout** renders each page as an image to preserve the appearance of tables, diagrams, and columns. Text in these page images is not selectable or adjustable.
-
-The browser accepts PDFs up to 25 MiB. Fixed layout and OCR are limited to documents of up to 100 pages. The conversion form lets you set the EPUB title, author, and language.
-
-Run the web tests from `web/` with `bun test`.
+- [`web/app/`](web/app/) contains the Next.js site and health endpoint. The TypeScript UI uses Tailwind CSS, shadcn/ui, and next-intl.
+- [`web/lib/`](web/lib/) contains browser-side conversion and EPUB generation. PDFium runs in WebAssembly inside a Web Worker.
+- [`web/scripts/ocr-assets.mjs`](web/scripts/ocr-assets.mjs) prepares the Tesseract worker, WebAssembly, and language models during installation. The browser loads those assets from the site when OCR is needed.
+- [`app/`](app/) contains the original Python API.
 
 ## Legacy Python API
 
-The FastAPI service remains available as a reference during the migration. It converts PDFs into EPUB 3 and also supports layout-aware extraction for common column layouts and embedded raster images.
+The original FastAPI service is available for standalone use. It supports layout-aware extraction for common column layouts and embedded raster images.
+
+<details>
+<summary>Python setup, API reference, and tests</summary>
 
 ### Requirements
 
@@ -47,11 +59,9 @@ The FastAPI service remains available as a reference during the migration. It co
 
 ### Installation
 
-Clone the repository and install the pinned runtime dependencies in a virtual environment.
+From the repository root, install the pinned runtime dependencies in a virtual environment.
 
 ```bash
-git clone https://github.com/eulixir/epubgo.git
-cd epubgo
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -124,14 +134,12 @@ make test
 
 To check EPUB conformance locally, unzip [EPUBCheck 5.4.0](https://github.com/w3c/epubcheck/releases/tag/v5.4.0), add Java 17 to `PATH`, and run `EPUBCHECK_JAR=/path/to/epubcheck.jar make test`. CI enables EPUBCheck and installs Poppler and Tesseract with English and Portuguese data for conversion tests.
 
+</details>
+
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+Run the relevant tests before opening a pull request. Use `bun test` from `web/` for the site and `make test` from the repository root for the Python API.
 
 ## License
 
-MIT License
+[MIT](LICENSE)
