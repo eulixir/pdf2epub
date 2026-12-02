@@ -5,6 +5,7 @@ import { cleanText, splitIntoChapters, type TextPage } from "./text";
 
 export const MAX_PDF_SIZE = 25 * 1024 ** 2;
 export const MAX_IMAGE_PAGES = 100;
+const MAX_FIXED_IMAGE_BYTES = 64 * 1024 ** 2;
 export const OCR_LANGUAGES: Readonly<Record<string, string>> = {
   und: "eng", en: "eng", pt: "por", es: "spa", fr: "fra", de: "deu", it: "ita",
 };
@@ -24,6 +25,7 @@ export type ConversionErrorCode =
   | "unsupportedOcrLanguage"
   | "noPages"
   | "tooManyPages"
+  | "fixedOutputTooLarge"
   | "invalidPageSize"
   | "ocrFailed"
   | "ocrNoText"
@@ -40,7 +42,6 @@ export class ConversionError extends Error {
   }
 }
 
-const pageNumber = /^(?:(?:page|página|pág\.)\s*)?\d{1,4}$/iu;
 const hasText = (value: string) => /[\p{L}\p{N}]/u.test(value);
 const normalize = (value: string) => cleanText(value).replace(/\s+/gu, " ").trim();
 
@@ -53,14 +54,13 @@ async function renderPage(page: PageHandle, info: PageLayout, longestSide: numbe
 
 async function startOcr(language: string): Promise<OcrWorker> {
   const { createWorker, OEM } = await import("tesseract.js");
-  return new Promise((resolve, reject) => {
-    void createWorker(language, OEM.LSTM_ONLY, {
-      workerPath: "/ocr/worker.min.js",
-      corePath: "/ocr",
-      langPath: "/ocr",
-      workerBlobURL: false,
-      errorHandler: reject,
-    }).then(resolve, reject);
+  return createWorker(language, OEM.LSTM_ONLY, {
+    workerPath: "/ocr/worker.min.js",
+    corePath: "/ocr",
+    langPath: "/ocr",
+    workerBlobURL: false,
+    // Job failures already reject their promises.
+    errorHandler: () => undefined,
   });
 }
 
@@ -82,14 +82,18 @@ async function readTextPage(
   page: PageHandle,
   info: PageLayout,
   bookmarks: Awaited<ReturnType<typeof readOutline>>,
-  recognize?: () => Promise<string>,
+  recognizedText?: string,
 ): Promise<TextPage> {
-  const snapshot = await page.text.get();
-  const visual = await page.text.layout();
-  const { boundaryTextOffset } = await import("@embedpdf/engine-core");
   const starts = new Map<number, { x: number; y: number; height: number }>();
-  for (const run of visual.runs) {
-    starts.set(boundaryTextOffset(snapshot, run.start), run.rect);
+  let text = recognizedText ?? "";
+  if (!hasText(text)) {
+    const snapshot = await page.text.get();
+    const visual = await page.text.layout();
+    const { boundaryTextOffset } = await import("@embedpdf/engine-core");
+    text = snapshot.text;
+    for (const run of visual.runs) {
+      starts.set(boundaryTextOffset(snapshot, run.start), run.rect);
+    }
   }
 
   const blocks: string[] = [];
@@ -104,26 +108,28 @@ async function readTextPage(
     paragraph = [];
   }
 
-  for (const raw of snapshot.text.split("\n")) {
-    const text = raw.trim();
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
     const position = starts.get(offset + raw.length - raw.trimStart().length) ?? starts.get(offset);
     offset += raw.length + 1;
-    if (!text) {
+    if (!line) {
       flush();
       continue;
     }
 
-    const title = normalize(text).toLocaleLowerCase();
-    const matched = pending.filter((item) => {
-      if (normalize(item.title).toLocaleLowerCase() === title) return true;
-      const { destination } = item;
-      return position && "y" in destination && destination.y !== null && position.y + position.height >= destination.y
-        && (!previous || previous.y + previous.height < destination.y);
-    });
-    if (matched.length) {
-      flush();
-      for (const item of matched) markers.push({ index: blocks.length, title: item.title });
-      for (const item of matched) pending.splice(pending.indexOf(item), 1);
+    if (pending.length) {
+      const title = normalize(line).toLowerCase();
+      const matched = pending.filter((item) => {
+        if (normalize(item.title).toLowerCase() === title) return true;
+        const { destination } = item;
+        return position && "y" in destination && destination.y !== null && position.y + position.height >= destination.y
+          && (!previous || previous.y + previous.height < destination.y);
+      });
+      if (matched.length) {
+        flush();
+        for (const item of matched) markers.push({ index: blocks.length, title: item.title });
+        for (const item of matched) pending.splice(pending.indexOf(item), 1);
+      }
     }
 
     // shortcut: reconstruct paragraph breaks from horizontal text; complex layouts use fixed mode.
@@ -132,20 +138,11 @@ async function readTextPage(
       if (position.y - previous.y > lineHeight * 1.6 || position.y < previous.y - lineHeight ||
           Math.abs(position.x - previous.x) > lineHeight * 1.6) flush();
     }
-    paragraph.push(text);
+    paragraph.push(line);
     previous = position;
   }
   flush();
 
-  if (recognize && !blocks.some((block) => hasText(block) && !pageNumber.test(block))) {
-    const recognized = await recognize();
-    if (hasText(recognized)) {
-      return {
-        blocks: recognized.split(/\n[ \t]*\n/u),
-        bookmarks: (bookmarks.get(info.ref.objectNumber) ?? []).map(({ title }) => ({ index: 0, title })),
-      };
-    }
-  }
   return { blocks, bookmarks: [...pending.map(({ title }) => ({ index: 0, title })), ...markers] };
 }
 
@@ -188,9 +185,10 @@ export async function convertPdf(
       language,
     };
     const fixedPages: FixedPage[] = [];
+    let fixedImageBytes = 0;
     const textPages: TextPage[] = [];
     const bookmarks = options.layout === "reflowable" ? await readOutline(doc) : new Map();
-    const phase = options.layout === "fixed" ? "rendering" : "extracting";
+    const phase = options.layout === "fixed" ? "rendering" : ocrLanguage ? "ocr" : "extracting";
     onProgress({ phase, current: 0, total });
 
     for (const [index, info] of pages.entries()) {
@@ -198,23 +196,26 @@ export async function convertPdf(
       if (options.layout === "fixed") {
         const image = await renderPage(page, info, 1600);
         const data = image.source.kind === "bytes" ? image.source.bytes : new Uint8Array(await (await image.blob()).arrayBuffer());
+        fixedImageBytes += data.byteLength;
+        if (fixedImageBytes > MAX_FIXED_IMAGE_BYTES) throw new ConversionError("fixedOutputTooLarge");
         fixedPages.push({ data, width: image.width, height: image.height });
       } else {
-        textPages.push(await readTextPage(page, info, bookmarks, ocrLanguage ? async () => {
-          onProgress({ phase: "ocr", current: index, total });
+        let recognizedText: string | undefined;
+        if (ocrLanguage) {
           try {
             ocr ??= await startOcr(ocrLanguage);
             const image = await renderPage(page, info, 3000);
-            return (await ocr.recognize(await image.blob())).data.text;
+            recognizedText = (await ocr.recognize(await image.blob())).data.text;
           } catch (error) {
             throw new ConversionError("ocrFailed", { cause: error });
           }
-        } : undefined));
+        }
+        textPages.push(await readTextPage(page, info, bookmarks, recognizedText));
       }
       onProgress({ phase, current: index + 1, total });
     }
 
-    if (options.layout === "reflowable" && !textPages.some((page) => page.blocks.some((block) => typeof block === "string" && hasText(block) && !pageNumber.test(block)))) {
+    if (options.layout === "reflowable" && !textPages.some((page) => page.blocks.some(hasText))) {
       throw new ConversionError(options.ocr ? "ocrNoText" : "noText");
     }
 

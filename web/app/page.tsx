@@ -44,6 +44,7 @@ export default function Home() {
   const [changingLocale, startLocaleChange] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
   const downloadLink = useRef<HTMLAnchorElement>(null);
+  const convertButton = useRef<HTMLButtonElement>(null);
   const converting = useRef(false);
   const [file, setFile] = useState<File | null>(null);
   const [options, setOptions] = useState(initialOptions);
@@ -52,6 +53,7 @@ export default function Home() {
 
   const busy = session.state === "busy";
   const ready = session.state === "ready";
+  const canRetry = session.state === "error" && file !== null;
   const progress = busy ? session.progress : null;
   const downloadUrl = ready ? session.url : null;
   const total = ready ? session.total : progress?.total ?? 0;
@@ -76,6 +78,10 @@ export default function Home() {
     downloadLink.current?.focus();
     return () => URL.revokeObjectURL(downloadUrl);
   }, [downloadUrl]);
+
+  useEffect(() => {
+    if (canRetry) convertButton.current?.focus();
+  }, [canRetry]);
 
   function changeLocale(nextLocale: string) {
     if (!locales.some((supported) => supported === nextLocale)) return;
@@ -368,7 +374,7 @@ export default function Home() {
                   <ArrowDownToLine aria-hidden="true" />{t("download")}
                 </Button>
               ) : (
-                <Button type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>
+                <Button ref={convertButton} type="submit" disabled={!file} className="h-10 shrink-0 rounded-full px-4">{t("convert")}</Button>
               )}
             </div>
           </section>

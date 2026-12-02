@@ -40,5 +40,8 @@
     "postcss": "8.5.34",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
+  },
+  "patchedDependencies": {
+    "tesseract.js@7.0.0": "patches/tesseract.js@7.0.0.patch"
   }
 }

@@ -1,9 +1,4 @@
-export type BookImage = {
-  data: Uint8Array;
-  mediaType: "image/jpeg" | "image/png" | "image/gif";
-};
-
-export type Chapter = { title: string; blocks: (string | BookImage)[] };
+export type Chapter = { title: string; blocks: string[] };
 
 export type TextPage = {
   blocks: Chapter["blocks"];
@@ -70,16 +65,12 @@ export function splitIntoChapters(pages: TextPage[], defaultTitle: string): Chap
       function appendBlocks(end: number) {
         for (let index = start; index < end; index++) {
           let block = page.blocks[index];
-          if (typeof block === "string") {
-            if (index === start && bookmark) {
-              block = block.trimStart();
-              const [firstLine] = block.split(/[\r\n]/u, 1);
-              if (cleanText(firstLine) === bookmark) block = block.slice(firstLine.length);
-            }
-            appendText(block);
-          } else {
-            chapter.blocks.push(block);
+          if (index === start && bookmark) {
+            block = block.trimStart();
+            const [firstLine] = block.split(/[\r\n]/u, 1);
+            if (cleanText(firstLine).toLowerCase() === bookmark.toLowerCase()) block = block.slice(firstLine.length);
           }
+          appendText(block);
         }
       }
 
@@ -96,11 +87,6 @@ export function splitIntoChapters(pages: TextPage[], defaultTitle: string): Chap
     }
 
     for (const block of page.blocks) {
-      if (typeof block !== "string") {
-        chapter.blocks.push(block);
-        continue;
-      }
-
       let start = 0;
       for (const heading of block.matchAll(chapterTitle)) {
         appendText(block.slice(start, heading.index));

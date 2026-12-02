@@ -1,0 +1,33 @@
+diff --git a/src/createWorker.js b/src/createWorker.js
+index 89b53b89b27f6579155ed2a0ef372fa8c2a8b8e6..e5baec0c772b47a8002a8ce0ad958da190c00610 100644
+--- a/src/createWorker.js
++++ b/src/createWorker.js
+@@ -41,7 +41,15 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     workerResResolve = resolve;
+     workerResReject = reject;
+   });
+-  const workerError = (event) => { workerResReject(event.message); };
++  const workerError = (event) => {
++    const error = event.message;
++    for (const promiseId of Object.keys(promises)) {
++      promises[promiseId].reject(error);
++      delete promises[promiseId];
++    }
++    void terminate();
++    workerResReject(error);
++  };
+
+   let worker = spawnWorker(options);
+   worker.onerror = workerError;
+@@ -240,7 +248,10 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     .then(() => loadLanguageInternal(langs))
+     .then(() => initializeInternal(langs, oem, config))
+     .then(() => workerResResolve(resolveObj))
+-    .catch(() => {});
++    .catch((error) => {
++      void terminate();
++      workerResReject(error);
++    });
+
+   return workerRes;
+ };

@@ -18,17 +18,17 @@ test("cleans line wraps and finds chapters from headings or bookmarks", () => {
     { title: "Parte 3: Fim", blocks: [] },
   ]);
   assert.deepEqual(splitIntoChapters([
-    { blocks: ["Nota inicial", "A chuva\nPrimeiro texto", "Capítulo 2\nSegundo texto"], bookmarks: [{ index: 1, title: "A chuva" }] },
+    { blocks: ["Nota inicial", "A CHUVA\nPrimeiro texto", "Capítulo 2\nSegundo texto"], bookmarks: [{ index: 1, title: "A chuva" }] },
   ], "Livro"), [
     { title: "Livro", blocks: ["Nota inicial"] },
     { title: "A chuva", blocks: ["Primeiro texto", "Capítulo 2 Segundo texto"] },
   ]);
 });
 
-test("packages reflowable chapters, lists, images and the table of contents", async () => {
+test("packages reflowable chapters, lists and the table of contents", async () => {
   const bytes = await writeEpub(metadata, {
     layout: "reflowable",
-    chapters: [{ title: "Parte 1", blocks: ["Texto & imagens", "2. Café <quente>", { data: png, mediaType: "image/png" }] }],
+    chapters: [{ title: "Parte 1", blocks: ["Texto", "2. Café <quente>"] }],
   });
   const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   assert.equal(header.getUint32(0, true), 0x04034b50);
@@ -43,7 +43,6 @@ test("packages reflowable chapters, lists, images and the table of contents", as
   assert.match(strFromU8(files["EPUB/book.opf"]), /<dc:creator>Pessoa<\/dc:creator>/);
   assert.match(strFromU8(files["EPUB/nav.xhtml"]), /<a href="chapter-1\.xhtml">Parte 1<\/a>/);
   assert.match(strFromU8(files["EPUB/chapter-1.xhtml"]), /<ol>\s*<li value="2">Café &lt;quente&gt;<\/li>\s*<\/ol>/);
-  assert.deepEqual(files["EPUB/images/chapter-1-image-1.png"], new Uint8Array(png));
 });
 
 test("packages fixed layout pages with a viewport and an optional author", async () => {
@@ -54,6 +53,7 @@ test("packages fixed layout pages with a viewport and an optional author", async
   const opf = strFromU8(files["EPUB/book.opf"]);
   assert.match(opf, /property="rendition:layout">pre-paginated<\/meta>/);
   assert.match(opf, /href="images\/page-1-image\.png" media-type="image\/png"/);
+  assert.deepEqual(files["EPUB/images/page-1-image.png"], new Uint8Array(png));
   assert.doesNotMatch(opf, /dc:creator/);
   assert.match(strFromU8(files["EPUB/page-1.xhtml"]), /name="viewport" content="width=1, height=1"/);
   assert.match(strFromU8(files["EPUB/page-1.xhtml"]), /alt="Página 1"/);

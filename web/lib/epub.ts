@@ -1,5 +1,5 @@
 import { strToU8, zip, type AsyncZippable } from "fflate";
-import { listItem, stripInvalidXmlText, type BookImage, type Chapter } from "./text";
+import { listItem, stripInvalidXmlText, type Chapter } from "./text";
 
 export type BookMetadata = { title: string; author: string; language: string };
 export type FixedPage = { data: Uint8Array; width: number; height: number };
@@ -10,7 +10,6 @@ type BookContent =
 
 const xmlDeclaration = '<?xml version="1.0" encoding="UTF-8"?>';
 const xhtmlType = "application/xhtml+xml";
-const imageExtensions = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif" };
 
 function escapeXml(text: string): string {
   return stripInvalidXmlText(text)
@@ -32,12 +31,12 @@ function xhtml(title: string, language: string, body: string, viewport = ""): st
 </html>`;
 }
 
-function chapterBody(chapter: Chapter, image: (image: BookImage) => string): string {
+function chapterBody(chapter: Chapter): string {
   const html = [`<h1>${escapeXml(chapter.title)}</h1>`];
   let list: "ol" | "ul" | undefined;
 
   for (const block of chapter.blocks) {
-    const marker = typeof block === "string" ? listItem.exec(block) : null;
+    const marker = listItem.exec(block);
     const kind = marker ? (marker[1] ? "ol" : "ul") : undefined;
     if (kind !== list) {
       if (list) html.push(`</${list}>`);
@@ -45,9 +44,7 @@ function chapterBody(chapter: Chapter, image: (image: BookImage) => string): str
       list = kind;
     }
 
-    if (typeof block !== "string") {
-      html.push(image(block));
-    } else if (marker) {
+    if (marker) {
       const value = marker[1] ? ` value="${marker[1]}"` : "";
       html.push(`<li${value}>${escapeXml(block.slice(marker[0].length))}</li>`);
     } else {
@@ -89,27 +86,19 @@ export function writeEpub(metadata: BookMetadata, content: BookContent): Promise
     toc.push(`<li><a href="${href}">${escapeXml(title)}</a></li>`);
   }
 
-  function addImage(id: string, image: BookImage, alt: string) {
-    const href = `images/${id}.${imageExtensions[image.mediaType]}`;
-    files[`EPUB/${href}`] = [image.data, { level: 0 }];
-    manifest.push(`<item id="${id}" href="${href}" media-type="${image.mediaType}"/>`);
-    return `<img src="${href}" alt="${escapeXml(alt)}"/>`;
-  }
-
   if (content.layout === "fixed") {
     for (const [index, page] of content.pages.entries()) {
       const id = `page-${index + 1}`;
       const title = `${portuguese ? "Página" : "Page"} ${index + 1}`;
-      const image = addImage(`${id}-image`, { data: page.data, mediaType: "image/png" }, title);
+      const href = `images/${id}-image.png`;
+      files[`EPUB/${href}`] = [page.data, { level: 0 }];
+      manifest.push(`<item id="${id}-image" href="${href}" media-type="image/png"/>`);
+      const image = `<img src="${href}" alt="${escapeXml(title)}"/>`;
       addDocument(id, title, image, `<meta name="viewport" content="width=${page.width}, height=${page.height}"/>`);
     }
   } else {
-    const alt = portuguese ? "Imagem do PDF original" : "Image from the source PDF";
     for (const [index, chapter] of content.chapters.entries()) {
-      const id = `chapter-${index + 1}`;
-      let imageIndex = 0;
-      const body = chapterBody(chapter, (image) => addImage(`${id}-image-${++imageIndex}`, image, alt));
-      addDocument(id, chapter.title, body);
+      addDocument(`chapter-${index + 1}`, chapter.title, chapterBody(chapter));
     }
   }
 
