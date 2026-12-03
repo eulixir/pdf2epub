@@ -7,6 +7,8 @@
     "language": "Interface language",
     "labelLocal": "Local processing",
     "privacy": "The PDF and EPUB stay on your device.",
+    "pageAnalytics": "We measure visits without analytics cookies.",
+    "maintainedBy": "Project maintained by",
     "repository": "Source on GitHub",
     "pageTitle": "PDF to EPUB Converter",
     "cancelledTitle": "Conversion cancelled",
@@ -16,7 +18,12 @@
       "reflowable": "Use this for PDFs with selectable text if you want to change the font size on your reader. The EPUB includes chapters, a table of contents, and raster images such as photos.",
       "fixed": "Use this to preserve tables, illustrations, and columns. Each page becomes an image in the EPUB, so the text cannot be selected or resized.",
       "scannedTitle": "Scanned PDFs (OCR)",
-      "scanned": "If your PDF is a scan, turn on OCR in reflowable mode and choose the book language to recognize the text on each page."
+      "scanned": "If your PDF is a scan, turn on OCR in reflowable mode and choose the book language to recognize the text on each page.",
+      "questions": "Conversion questions",
+      "imageQuestion": "Will my EPUB keep images from the PDF?",
+      "imageAnswer": "Reflowable mode keeps photos and raster illustrations alongside the text. Choose fixed layout to preserve vector artwork, tables, or the exact position of elements.",
+      "uploadQuestion": "Do I need to upload my PDF to a server?",
+      "uploadAnswer": "When you select a PDF, the browser loads the converter and processes the document on your device. The original file and the resulting EPUB stay with you."
     },
     "errorTitle": "Conversion failed.",
     "dropTitle": "Drop your PDF here",

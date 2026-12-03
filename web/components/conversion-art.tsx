@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import styles from "./conversion-art.module.css";
 
 export type ConversionArtProps = {
@@ -14,7 +13,7 @@ export function ConversionArt({ phase, progress }: ConversionArtProps) {
       aria-hidden="true"
       className={`${styles.artwork} relative isolate aspect-[430/335] w-full max-w-[430px] overflow-hidden`}
       data-phase={phase}
-      style={{ "--conversion-progress": fraction } as CSSProperties}
+      data-progress={fraction}
     >
       <div className={`${styles.glow} absolute`} />
 

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { DragEvent, FormEvent, MouseEvent } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, FileText, Globe2, LockKeyhole } from "lucide-react";
 import { hasLocale, useFormatter, useLocale, useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { ConversionArt } from "@/components/conversion-art";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,12 @@ import {
   type ConvertOptions,
 } from "@/lib/convert";
 import type { ConversionMessage, ConversionRequest } from "@/lib/convert.worker";
+import { maintainerUrl } from "@/lib/site";
+
+const ConversionArt = dynamic(() => import("@/components/conversion-art").then((module) => module.ConversionArt), {
+  ssr: false,
+  loading: () => <div aria-hidden="true" className="aspect-[430/335] w-full max-w-[430px]" />,
+});
 
 const initialOptions: ConvertOptions = { title: "", author: "", language: "und", layout: "reflowable", ocr: false };
 const bookLanguages = ["und", "pt", "en", "es", "fr", "de", "it"] as const;
@@ -311,7 +317,7 @@ export default function Converter() {
                 aria-valuetext={total ? t("pagesValue", { current, total }) : undefined}
                 value={total ? current : null}
                 max={total || 100}
-                className="h-[7px] rounded-full bg-[#3b4658] [&>[data-slot=progress-indicator]]:bg-primary [&>[data-slot=progress-indicator]]:duration-200 motion-reduce:[&>[data-slot=progress-indicator]]:transition-none"
+                className="h-[7px] rounded-full bg-[#3b4658]"
               />
             </div>
           </section>
@@ -444,10 +450,23 @@ export default function Converter() {
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("guide.scanned")}</p>
             </li>
           </ul>
+          <h3 className="mt-8 text-lg font-semibold">{t("guide.questions")}</h3>
+          <dl className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            <div>
+              <dt className="font-medium">{t("guide.imageQuestion")}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("guide.imageAnswer")}</dd>
+            </div>
+            <div>
+              <dt className="font-medium">{t("guide.uploadQuestion")}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("guide.uploadAnswer")}</dd>
+            </div>
+          </dl>
         </section>
 
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#30353f] pt-4.5 text-[13px] leading-5 text-[#c4cdd9] lg:mt-10">
           <p className="flex items-center gap-2"><LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />{t("privacy")}</p>
+          {process.env.NEXT_PUBLIC_VERCEL_ENV === "production" && <p>{t("pageAnalytics")}</p>}
+          <p>{t("maintainedBy")} <a className="underline underline-offset-4" href={maintainerUrl}>eulixir</a></p>
           {ready && <Button type="button" size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>{t("anotherPdf")}</Button>}
         </footer>
       </main>

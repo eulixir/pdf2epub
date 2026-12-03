@@ -21,6 +21,7 @@
     "@tesseract.js-data/ita": "1.0.0",
     "@tesseract.js-data/por": "1.0.0",
     "@tesseract.js-data/spa": "1.0.0",
+    "@vercel/analytics": "2.0.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "fflate": "0.8.3",

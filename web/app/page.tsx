@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { defaultLocale, localePaths } from "@/i18n/locales";
-import { languageAlternates, siteOrigin } from "@/lib/site";
+import { languageAlternates, maintainerUrl, siteOrigin } from "@/lib/site";
 import Converter from "./converter";
 
 const siteIdentity = JSON.stringify({
@@ -10,6 +10,7 @@ const siteIdentity = JSON.stringify({
   "@type": "WebSite",
   name: "EpubGo",
   url: `${siteOrigin}/`,
+  creator: { "@type": "Person", name: "eulixir", url: maintainerUrl },
 });
 
 export async function generateMetadata(): Promise<Metadata> {

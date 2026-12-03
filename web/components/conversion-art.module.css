@@ -1,6 +1,13 @@
 .artwork {
   container-type: inline-size;
   --art-pixel: calc(100cqw / 430);
+  --conversion-progress: 0;
+}
+
+@supports (opacity: attr(data-progress type(<number>), 0)) {
+  .artwork {
+    --conversion-progress: attr(data-progress type(<number>), 0);
+  }
 }
 
 .glow {

@@ -21,11 +21,15 @@ function Progress({
       )}
       {...props}
     >
-      <ProgressPrimitive.Indicator
-        data-slot="progress-indicator"
-        className="size-full flex-1 bg-primary transition-transform duration-240 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
-        style={{ transform: `translateX(${((value ?? 0) / max - 1) * 100}%)` }}
-      />
+      <ProgressPrimitive.Indicator asChild>
+        <svg aria-hidden="true" className="size-full fill-primary" viewBox="0 0 100 1" preserveAspectRatio="none">
+          <rect
+            width={max > 0 ? Math.max(0, Math.min(100, (value ?? 0) / max * 100)) : 0}
+            height="1"
+            className="transition-[width] duration-200 ease-out motion-reduce:transition-none"
+          />
+        </svg>
+      </ProgressPrimitive.Indicator>
     </ProgressPrimitive.Root>
   )
 }

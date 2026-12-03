@@ -18,7 +18,10 @@ test("serves crawlable pages with consistent canonical URLs in both languages", 
     expect(html).toMatch(new RegExp(`<h2[^>]*>${guide}</h2>`));
     if (path === "/") {
       const data = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
-      expect(JSON.parse(data ?? "null")).toMatchObject({ "@type": "WebSite", name: "EpubGo", url: "https://www.epubgo.com/" });
+      expect(JSON.parse(data ?? "null")).toMatchObject({
+        "@type": "WebSite", name: "EpubGo", url: "https://www.epubgo.com/",
+        creator: { "@type": "Person", name: "eulixir", url: "https://github.com/eulixir" },
+      });
     }
   }
 
@@ -30,6 +33,9 @@ test("serves crawlable pages with consistent canonical URLs in both languages", 
   const xml = await sitemap.text();
   expect(xml).toContain("<loc>https://www.epubgo.com/</loc>");
   expect(xml).toContain("<loc>https://www.epubgo.com/en</loc>");
+  const guide = await request.get("/llms.txt");
+  expect(guide.ok()).toBe(true);
+  expect(await guide.text()).toMatch(/# EpubGo[\s\S]+https:\/\/www\.epubgo\.com\/en/);
 });
 
 test("switching languages keeps the selected PDF", async ({ page }) => {
