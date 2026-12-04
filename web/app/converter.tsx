@@ -433,51 +433,6 @@ export default function Converter() {
           </section>
         </form>
 
-        <div className="mt-10 space-y-8 border-t border-border pt-6 lg:mt-12 lg:space-y-10 lg:pt-8">
-          <section aria-labelledby="guide-title">
-            <h2 id="guide-title" className="text-2xl font-semibold tracking-tight">{t("guide.title")}</h2>
-            <ol className="mt-3 grid list-inside list-decimal gap-2 text-sm leading-relaxed text-muted-foreground marker:font-medium marker:text-primary sm:grid-cols-3 sm:gap-5">
-              <li>{t("guide.selectStep", { max: MAX_PDF_SIZE / mib })}</li>
-              <li>{t("guide.convertStep")}</li>
-              <li>{t("guide.downloadStep")}</li>
-            </ol>
-          </section>
-
-          <section aria-labelledby="guide-modes-title">
-            <h2 id="guide-modes-title" className="text-xl font-semibold tracking-tight">{t("guide.modes")}</h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-              {([
-                ["formats.reflowable", "guide.reflowable"],
-                ["formats.fixed", "guide.fixed"],
-                ["guide.scannedTitle", "guide.scanned"],
-              ] as const).map(([heading, description]) => (
-                <li key={heading} className="rounded-xl border border-border bg-card p-4">
-                  <h3 className="font-semibold">{t(heading)}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(description)}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="guide-questions-title">
-            <h2 id="guide-questions-title" className="text-xl font-semibold tracking-tight">{t("guide.questions")}</h2>
-            <div className="mt-3 divide-y divide-border rounded-xl border border-border">
-              {([
-                ["guide.imageQuestion", "guide.imageAnswer"],
-                ["guide.uploadQuestion", "guide.uploadAnswer"],
-              ] as const).map(([question, answer]) => (
-                <details key={question} className="group">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                    {t(question)}
-                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
-                  </summary>
-                  <p className="max-w-3xl px-4 pb-4 text-sm leading-relaxed text-muted-foreground">{t(answer)}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        </div>
-
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#30353f] pt-4.5 text-[13px] leading-5 text-[#c4cdd9] lg:mt-10">
           <p className="flex items-center gap-2"><LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />{t("privacy")}</p>
           {process.env.NEXT_PUBLIC_VERCEL_ENV === "production" && <p>{t("pageAnalytics")}</p>}

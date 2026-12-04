@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 import { textPdf } from "./pdf-fixture";
 
 test("serves crawlable pages with consistent canonical URLs in both languages", async ({ request }) => {
-  for (const [path, locale, heading, guide] of [
-    ["/", "pt-BR", "Conversor de PDF para EPUB", "Como converter PDF para EPUB"],
-    ["/en", "en", "PDF to EPUB Converter", "How to convert PDF to EPUB"],
+  for (const [path, locale, heading] of [
+    ["/", "pt-BR", "Conversor de PDF para EPUB"],
+    ["/en", "en", "PDF to EPUB Converter"],
   ]) {
     const result = await request.get(path, { headers: { cookie: "NEXT_LOCALE=en" } });
     expect(result.ok()).toBe(true);
@@ -15,7 +15,6 @@ test("serves crawlable pages with consistent canonical URLs in both languages", 
     expect(html).toMatch(/hrefLang="pt-BR" href="https:\/\/www\.epubgo\.com\/?"/);
     expect(html).toContain('hrefLang="en" href="https://www.epubgo.com/en"');
     expect(html).toMatch(new RegExp(`<h1[^>]*>${heading}</h1>`));
-    expect(html).toMatch(new RegExp(`<h2[^>]*>${guide}</h2>`));
     if (path === "/") {
       const data = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
       expect(JSON.parse(data ?? "null")).toMatchObject({
