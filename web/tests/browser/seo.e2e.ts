@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { textPdf } from "./pdf-fixture";
 
+const ocrGuidePath = "/guia/pdf-digitalizado-para-epub";
+
 test("serves crawlable pages with consistent canonical URLs in all languages", async ({ request }) => {
   for (const [path, locale, heading] of [
     ["/", "pt-BR", "Conversor de PDF para EPUB"],
@@ -35,9 +37,33 @@ test("serves crawlable pages with consistent canonical URLs in all languages", a
   expect(xml).toContain("<loc>https://www.epubgo.com/</loc>");
   expect(xml).toContain("<loc>https://www.epubgo.com/en</loc>");
   expect(xml).toContain("<loc>https://www.epubgo.com/es</loc>");
+  expect(xml).toContain(`<loc>https://www.epubgo.com${ocrGuidePath}</loc>`);
   const guide = await request.get("/llms.txt");
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toMatch(/# EpubGo[\s\S]+https:\/\/www\.epubgo\.com\/en/);
+});
+
+test("links to the crawlable OCR guide and serves both example files", async ({ request }) => {
+  const home = await request.get("/");
+  expect(await home.text()).toContain(`href="${ocrGuidePath}"`);
+
+  const guide = await request.get(ocrGuidePath, {
+    headers: { "sec-fetch-mode": "navigate", "x-vercel-ip-country": "US" },
+    maxRedirects: 0,
+  });
+  expect(guide.ok()).toBe(true);
+  const html = await guide.text();
+  expect(html).toContain('<html lang="pt-BR">');
+  expect(html).toContain(`rel="canonical" href="https://www.epubgo.com${ocrGuidePath}"`);
+  expect(html).toContain('href="/"');
+  expect(html).toContain('src="/examples/pdf-ocr.webp"');
+
+  for (const [path, signature] of [["/examples/pdf-ocr.pdf", "%PDF"], ["/examples/pdf-ocr.epub", "PK"]]) {
+    expect(html).toContain(`href="${path}"`);
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).subarray(0, signature.length).toString()).toBe(signature);
+  }
 });
 
 test("chooses the language by country on entry and honors a saved preference", async ({ request, baseURL }) => {

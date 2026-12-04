@@ -14,7 +14,7 @@ export function proxy(request: NextRequest) {
   const locale = locales.find((candidate) => localePaths[candidate] === request.nextUrl.pathname) ?? defaultLocale;
 
   // Negotiate on entry to the home page. Explicit language URLs and crawler requests stay stable.
-  if (locale === defaultLocale && request.method === "GET" && request.headers.get("sec-fetch-mode") === "navigate") {
+  if (request.nextUrl.pathname === localePaths[defaultLocale] && request.method === "GET" && request.headers.get("sec-fetch-mode") === "navigate") {
     const preferredLocale = request.cookies.get(localeCookie)?.value;
     const destination = locales.find((candidate) => candidate === preferredLocale)
       ?? localeForCountry(request.headers.get("x-vercel-ip-country"));
@@ -54,4 +54,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/", "/en", "/es"] };
+export const config = { matcher: ["/", "/en", "/es", "/guia/pdf-digitalizado-para-epub"] };
