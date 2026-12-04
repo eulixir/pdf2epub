@@ -14,7 +14,10 @@
     "cancelledTitle": "Conversion cancelled",
     "guide": {
       "title": "How to convert PDF to EPUB",
-      "steps": "Select a PDF up to {max} MiB, choose a conversion mode, and click Convert to EPUB. Download the book when it is ready. Conversion is free and runs in your browser.",
+      "selectStep": "Select a PDF up to {max} MiB.",
+      "convertStep": "Choose a mode and click Convert to EPUB.",
+      "downloadStep": "Download the EPUB when it is ready.",
+      "modes": "Conversion modes",
       "reflowable": "Use this for PDFs with selectable text if you want to change the font size on your reader. The EPUB includes chapters, a table of contents, and raster images such as photos.",
       "fixed": "Use this to preserve tables, illustrations, and columns. Each page becomes an image in the EPUB, so the text cannot be selected or resized.",
       "scannedTitle": "Scanned PDFs (OCR)",
