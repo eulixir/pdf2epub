@@ -1,10 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLocale, localeHeader, localePaths } from "./i18n/locales";
+import { defaultLocale, localeCookie, localeHeader, localePaths, locales, type Locale } from "./i18n/locales";
+
+const spanishSpeakingCountries = new Set([
+  "AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "ES", "GQ", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE",
+]);
+
+function localeForCountry(country: string | null): Locale {
+  if (!country || country === "BR" || country === "PT") return defaultLocale;
+  return spanishSpeakingCountries.has(country) ? "es" : "en";
+}
 
 export function proxy(request: NextRequest) {
-  const english = request.nextUrl.pathname === localePaths.en;
+  const locale = locales.find((candidate) => localePaths[candidate] === request.nextUrl.pathname) ?? defaultLocale;
+
+  // Negotiate on entry to the home page. Explicit language URLs and crawler requests stay stable.
+  if (locale === defaultLocale && request.method === "GET" && request.headers.get("sec-fetch-mode") === "navigate") {
+    const preferredLocale = request.cookies.get(localeCookie)?.value;
+    const destination = locales.find((candidate) => candidate === preferredLocale)
+      ?? localeForCountry(request.headers.get("x-vercel-ip-country"));
+
+    if (destination !== defaultLocale) {
+      const url = request.nextUrl.clone();
+      url.pathname = localePaths[destination];
+      return NextResponse.redirect(url, { headers: { "Cache-Control": "private, no-store" } });
+    }
+  }
+
   const headers = new Headers(request.headers);
-  headers.set(localeHeader, english ? "en" : defaultLocale);
+  headers.set(localeHeader, locale);
 
   if (process.env.NODE_ENV !== "production") return NextResponse.next({ request: { headers } });
 
@@ -31,4 +54,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/", "/en"] };
+export const config = { matcher: ["/", "/en", "/es"] };

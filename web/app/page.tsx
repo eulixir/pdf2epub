@@ -12,6 +12,7 @@ const siteIdentity = JSON.stringify({
   url: `${siteOrigin}/`,
   creator: { "@type": "Person", name: "eulixir", url: maintainerUrl },
 });
+const openGraphLocales = { "pt-BR": "pt_BR", en: "en_US", es: "es_ES" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("Metadata")]);
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url, languages: languageAlternates },
-    openGraph: { type: "website", siteName: "EpubGo", url, title, description, locale: locale === "pt-BR" ? "pt_BR" : "en_US" },
+    openGraph: { type: "website", siteName: "EpubGo", url, title, description, locale: openGraphLocales[locale] },
   };
 }
 

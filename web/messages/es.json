@@ -1,0 +1,105 @@
+{
+  "Metadata": {
+    "title": "Conversor de PDF a EPUB gratis y en línea | EpubGo",
+    "description": "Convierte PDF a EPUB gratis en tu navegador, sin subir archivos. Elige texto adaptable, diseño fijo u OCR para PDF escaneados y descarga tu EPUB."
+  },
+  "Studio": {
+    "language": "Idioma de la interfaz",
+    "labelLocal": "Procesamiento local",
+    "privacy": "El PDF y el EPUB se quedan en este dispositivo.",
+    "pageAnalytics": "Medimos las visitas sin cookies de análisis.",
+    "maintainedBy": "Proyecto mantenido por",
+    "repository": "Código en GitHub",
+    "pageTitle": "Conversor de PDF a EPUB",
+    "cancelledTitle": "Conversión cancelada",
+    "errorTitle": "No se pudo convertir el archivo.",
+    "dropTitle": "Arrastra tu PDF aquí",
+    "fileLimit": "PDF de hasta {max} MiB",
+    "choosePdf": "Seleccionar PDF",
+    "changePdf": "Cambiar PDF",
+    "options": "Opciones de conversión",
+    "layout": "Diseño",
+    "ocr": "Reconocer texto (OCR)",
+    "ocrShort": "OCR",
+    "ocrHint": "Reconoce el texto de todas las páginas en PDF de hasta {max} páginas. Si no eliges un idioma, usa el inglés.",
+    "ocrOff": "Desactivado",
+    "ocrOn": "Activado",
+    "metadata": "Datos del libro",
+    "optional": "Opcional",
+    "title": "Título",
+    "author": "Autor",
+    "bookLanguage": "Idioma del libro",
+    "autoMetadata": "Se lee del PDF cuando está disponible",
+    "documentName": "Archivo EPUB",
+    "outputWaiting": "En espera de la conversión",
+    "outputReady": "EPUB listo",
+    "convert": "Convertir a EPUB",
+    "cancelConversion": "Cancelar conversión",
+    "download": "Descargar EPUB",
+    "editOptions": "Editar opciones",
+    "anotherPdf": "Convertir otro PDF",
+    "pages": "Páginas procesadas",
+    "pagesValue": "{current} de {total}",
+    "fixedLimit": "El diseño fijo admite PDF de hasta {max} páginas.",
+    "textLimit": "El texto adaptable admite PDF de hasta {max} páginas.",
+    "selectedDescription": "Elige un formato para el libro e inicia la conversión.",
+    "idleDescription": "Convierte tus PDF en libros electrónicos desde el navegador.",
+    "readyDescription": "Descarga el libro para leerlo en tu aplicación de EPUB.",
+    "formats": {
+      "reflowable": "Texto adaptable",
+      "fixed": "Diseño fijo"
+    },
+    "languages": {
+      "und": "Sin especificar",
+      "pt": "Portugués",
+      "en": "Inglés",
+      "es": "Español",
+      "fr": "Francés",
+      "de": "Alemán",
+      "it": "Italiano"
+    },
+    "phases": {
+      "opening": {
+        "title": "Abriendo el PDF",
+        "description": "Preparando el archivo en tu navegador."
+      },
+      "extracting": {
+        "title": "Extrayendo texto",
+        "description": "Organizando el texto y los capítulos."
+      },
+      "rendering": {
+        "title": "Generando las páginas",
+        "description": "Conservando la apariencia original de las páginas en el EPUB."
+      },
+      "ocr": {
+        "title": "Reconociendo texto",
+        "description": "Leyendo el texto de la página escaneada."
+      },
+      "packaging": {
+        "title": "Creando el EPUB",
+        "description": "Reuniendo las páginas en el archivo final."
+      }
+    },
+    "errors": {
+      "emptyFile": "El archivo seleccionado está vacío.",
+      "multipleFiles": "Selecciona un solo PDF a la vez.",
+      "fileTooLarge": "Selecciona un PDF de hasta 25 MiB.",
+      "invalidPdf": "Selecciona un archivo PDF válido.",
+      "invalidLanguage": "Elige un idioma válido para el EPUB.",
+      "unsupportedOcrLanguage": "Usa OCR con texto adaptable y uno de los idiomas de la lista.",
+      "noPages": "El PDF no tiene páginas.",
+      "tooManyPages": "El diseño fijo y el OCR admiten PDF de hasta 100 páginas.",
+      "tooManyTextPages": "El texto adaptable sin OCR admite PDF de hasta 500 páginas. Divide el PDF en archivos más pequeños.",
+      "textOutputTooLarge": "El texto extraído es demasiado extenso para convertirlo. Divide el PDF en archivos más pequeños.",
+      "imageOutputTooLarge": "Las imágenes del EPUB superan los 64 MiB. Divide el PDF en archivos más pequeños e inténtalo de nuevo.",
+      "invalidPageSize": "El PDF contiene una página de tamaño no válido.",
+      "ocrFailed": "El OCR no pudo leer esta página. Prueba el diseño fijo.",
+      "ocrNoText": "El OCR no encontró texto legible. Prueba el diseño fijo.",
+      "noText": "El PDF no tiene texto legible. Activa el OCR o usa el diseño fijo.",
+      "passwordProtected": "El PDF está protegido con contraseña.",
+      "unreadablePdf": "No se pudo abrir el PDF. Es posible que el archivo esté dañado.",
+      "forbidden": "El PDF restringe las operaciones necesarias para convertirlo.",
+      "conversionFailed": "La conversión falló. Inténtalo de nuevo o elige otro PDF."
+    }
+  }
+}

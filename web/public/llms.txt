@@ -6,4 +6,5 @@
 
 - [Conversor PDF para EPUB (Português)](https://www.epubgo.com/): Convert PDFs up to 25 MiB into EPUB.
 - [PDF to EPUB converter (English)](https://www.epubgo.com/en): Compare reflowable text, fixed layout, and OCR for scanned PDFs.
+- [Conversor de PDF a EPUB (Español)](https://www.epubgo.com/es): Convierte archivos PDF a EPUB en el navegador, con OCR para PDF escaneados.
 - [Source code](https://github.com/eulixir/epubgo): Project documentation and source code.

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { textPdf } from "./pdf-fixture";
 
-test("serves crawlable pages with consistent canonical URLs in both languages", async ({ request }) => {
+test("serves crawlable pages with consistent canonical URLs in all languages", async ({ request }) => {
   for (const [path, locale, heading] of [
     ["/", "pt-BR", "Conversor de PDF para EPUB"],
     ["/en", "en", "PDF to EPUB Converter"],
+    ["/es", "es", "Conversor de PDF a EPUB"],
   ]) {
-    const result = await request.get(path, { headers: { cookie: "NEXT_LOCALE=en" } });
+    const result = await request.get(path, { headers: { "x-vercel-ip-country": "US" } });
     expect(result.ok()).toBe(true);
     const html = await result.text();
     expect(html).toContain(`<html lang="${locale}">`);
@@ -14,6 +15,7 @@ test("serves crawlable pages with consistent canonical URLs in both languages", 
     expect(new URL(canonical ?? "").href).toBe(`https://www.epubgo.com${path}`);
     expect(html).toMatch(/hrefLang="pt-BR" href="https:\/\/www\.epubgo\.com\/?"/);
     expect(html).toContain('hrefLang="en" href="https://www.epubgo.com/en"');
+    expect(html).toContain('hrefLang="es" href="https://www.epubgo.com/es"');
     expect(html).toMatch(new RegExp(`<h1[^>]*>${heading}</h1>`));
     if (path === "/") {
       const data = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
@@ -32,9 +34,32 @@ test("serves crawlable pages with consistent canonical URLs in both languages", 
   const xml = await sitemap.text();
   expect(xml).toContain("<loc>https://www.epubgo.com/</loc>");
   expect(xml).toContain("<loc>https://www.epubgo.com/en</loc>");
+  expect(xml).toContain("<loc>https://www.epubgo.com/es</loc>");
   const guide = await request.get("/llms.txt");
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toMatch(/# EpubGo[\s\S]+https:\/\/www\.epubgo\.com\/en/);
+});
+
+test("chooses the language by country on entry and honors a saved preference", async ({ request, baseURL }) => {
+  for (const [country, path] of [["BR", "/"], ["PT", "/"], ["MX", "/es"], ["ES", "/es"], ["US", "/en"]]) {
+    const result = await request.get("/?ref=example", {
+      headers: { "sec-fetch-mode": "navigate", "x-vercel-ip-country": country },
+      maxRedirects: 0,
+    });
+    expect(result.status()).toBe(path === "/" ? 200 : 307);
+    if (path !== "/") {
+      expect(new URL(result.headers().location, baseURL).href).toBe(`${baseURL}${path}?ref=example`);
+      expect(result.headers()["cache-control"]).toBe("private, no-store");
+    }
+  }
+
+  for (const [path, cookie] of [["/", "NEXT_LOCALE=pt-BR"], ["/es", "NEXT_LOCALE=en"], ["/en", "NEXT_LOCALE=pt-BR"]]) {
+    const result = await request.get(path, {
+      headers: { "sec-fetch-mode": "navigate", "x-vercel-ip-country": "US", cookie },
+      maxRedirects: 0,
+    });
+    expect(result.status()).toBe(200);
+  }
 });
 
 test("switching languages keeps the selected PDF", async ({ page }) => {
@@ -46,6 +71,14 @@ test("switching languages keeps the selected PDF", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Convert to EPUB" })).toBeEnabled();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.epubgo.com/en");
+  await page.getByRole("combobox", { name: "Interface language" }).click();
+  await page.getByRole("option", { name: "Español" }).click();
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(page.getByRole("button", { name: "Convertir a EPUB" })).toBeEnabled();
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  expect(await page.context().cookies()).toEqual(expect.arrayContaining([expect.objectContaining({ name: "NEXT_LOCALE", value: "es" })]));
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Convert to EPUB" })).toBeEnabled();
   await page.goBack();
   await expect(page.getByRole("button", { name: "Converter para EPUB" })).toBeEnabled();
 });

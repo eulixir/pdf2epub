@@ -14,7 +14,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { localePaths, locales, type Locale } from "@/i18n/locales";
+import { localeCookie, localePaths, locales, type Locale } from "@/i18n/locales";
 import {
   MAX_IMAGE_PAGES,
   MAX_PDF_SIZE,
@@ -33,7 +33,7 @@ const ConversionArt = dynamic(() => import("@/components/conversion-art").then((
 
 const initialOptions: ConvertOptions = { title: "", author: "", language: "und", layout: "reflowable", ocr: false };
 const bookLanguages = ["und", "pt", "en", "es", "fr", "de", "it"] as const;
-const languageNames: Record<Locale, string> = { "pt-BR": "Português", en: "English" };
+const languageNames: Record<Locale, string> = { "pt-BR": "Português", en: "English", es: "Español" };
 const mib = 1024 ** 2;
 const opening: ConversionProgress = { phase: "opening", current: 0, total: 0 };
 
@@ -88,7 +88,7 @@ export default function Converter() {
   }, [locale]);
 
   useEffect(() => {
-    // Both URLs share a route, so navigation can reuse the previous server locale.
+    // The language URLs share a route, so navigation can reuse the previous server locale.
     if (pathname !== localePaths[locale]) router.refresh();
   }, [locale, pathname, router]);
 
@@ -110,6 +110,8 @@ export default function Converter() {
 
   function changeLocale(nextLocale: string) {
     if (!hasLocale(locales, nextLocale)) return;
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${localeCookie}=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
     startLocaleChange(() => router.push(localePaths[nextLocale], { scroll: false }));
   }
 
